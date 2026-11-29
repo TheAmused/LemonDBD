@@ -280,6 +280,15 @@ export default {
     rankedListDesc: 'Eine einzelne Liste nach Smash-Rate sortiert anzeigen.',
     moreActions: 'Weitere Aktionen',
   },
+  /** One word each: the buttons of the phone actions drawer are half a screen wide. */
+  drawerActions: {
+    leaderboard: 'Rangliste',
+    archetype: 'Archetyp',
+    effects: 'Effekte',
+    shuffle: 'Mischen',
+    help: 'Anleitung',
+    reset: 'Zurücksetzen',
+  },
   picker: {
     confirm: 'Bestätigen',
     yours: 'Deine',

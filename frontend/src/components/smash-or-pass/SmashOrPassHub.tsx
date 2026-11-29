@@ -238,7 +238,7 @@ export const SmashOrPassHub: React.FC<SmashOrPassHubProps> = ({ locale = 'en' })
               />
             </div>
           ) : (
-            <div className="flex-1 min-h-0 flex flex-col justify-center md:pt-14">
+            <div className="smash-arena flex-1 min-h-0 flex flex-col justify-center">
               <CardArena
                 activeRoster={activeRoster}
                 selectedRosterSlug={selectedRosterSlug}

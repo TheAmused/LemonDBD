@@ -280,6 +280,15 @@ export default {
     rankedListDesc: 'Show one flat list ranked by smash rate.',
     moreActions: 'More actions',
   },
+  /** One word each: the buttons of the phone actions drawer are half a screen wide. */
+  drawerActions: {
+    leaderboard: 'Ranking',
+    archetype: 'Archetype',
+    effects: 'Effects',
+    shuffle: 'Shuffle',
+    help: 'Rules',
+    reset: 'Reset',
+  },
   picker: {
     confirm: 'Confirm',
     yours: 'Yours',

@@ -45,12 +45,30 @@
     --smash-drawer: 4rem;
     --smash-gaps: 5.5rem;
   }
+
+  .smash-arena {
+    padding-top: 3.5rem; /* clear of the slide-out filter drawer */
+  }
 }
 
 @media (min-width: 1024px) {
   .smash-stage {
     --smash-shell: 0rem;
     --smash-pad: 1.5rem;
+  }
+}
+
+/* A computer centres the card on the screen: the room under it matches what the header takes above it,
+ * and the card gives up that much height. The filter drawer opens over the card's top edge. A window
+ * under 38rem has no height to spare for that: it keeps the card as big as it fits, without scrolling. */
+@media (min-width: 1024px) and (min-height: 38rem) and (pointer: fine) {
+  .smash-stage {
+    --smash-gaps: var(--smash-header);
+  }
+
+  .smash-arena {
+    padding-top: 0;
+    padding-bottom: calc(var(--smash-header) - 1rem); /* the header's real height plus the gap under it */
   }
 }
 

@@ -35,7 +35,7 @@ services:
   # persisting it would only risk serving a stale generation. `allkeys-lru`
   # evicts instead of refusing writes, which would take the API down with it.
   redis:
-    image: redis:7.4-alpine
+    image: redis:8.12-alpine
     container_name: dbd_redis
     restart: unless-stopped
     command: >
@@ -59,7 +59,7 @@ services:
   # under allkeys-lru a burst of cache traffic would evict exactly these (limits
   # reset early, a solved challenge can be replayed). `noeviction` never drops a key.
   redis-limits:
-    image: redis:7.4-alpine
+    image: redis:8.12-alpine
     container_name: dbd_redis_limits
     restart: unless-stopped
     command: >

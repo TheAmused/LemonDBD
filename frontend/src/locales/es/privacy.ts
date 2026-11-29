@@ -3,7 +3,7 @@ export default {
   pageTitle: "LemonDBD - Política de privacidad",
   heading: "Política de privacidad",
   lastUpdatedLabel: "Última actualización",
-  lastUpdated: "9 de noviembre de 2026",
+  lastUpdated: "29 de noviembre de 2026",
   intro:
     "Esta página explica qué datos personales recoge <brand>LemonDBD</brand>, para qué, quién los ve y qué puedes hacer tú. La hemos escrito de forma breve y sencilla a propósito.",
   translationNotice: "Si las versiones traducidas de esta página difieren de la inglesa, prevalece la versión en inglés.",

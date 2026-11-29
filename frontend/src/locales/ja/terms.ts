@@ -4,7 +4,7 @@ export default {
   heading: "利用規約",
   tagline: "LemonDBDのウェブサイトとDiscordサーバーを提供する際の条件です。",
   lastUpdatedLabel: "最終更新日",
-  lastUpdated: "2026年10月15日",
+  lastUpdated: "2026年11月29日",
   translationNotice: "このページの翻訳版が英語版と異なる場合は、英語版が優先されます。",
   tldrLabel: "要点",
   tldrNotice: "「要点」の行とまとめは、読みやすさのための補助にすぎません。法的拘束力を持つのはその下の本文のみであり、異なる場合は本文が優先されます。",

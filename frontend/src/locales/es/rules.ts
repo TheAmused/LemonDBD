@@ -4,7 +4,7 @@ export default {
   heading: "Normas",
   tagline: "Cortas, justas y solo un poco malditas. Léelas una vez y vuelve a marear a un asesino con un palet.",
   lastUpdatedLabel: "Última actualización",
-  lastUpdated: "15 de octubre de 2026",
+  lastUpdated: "29 de noviembre de 2026",
   translationNotice: "Si las versiones traducidas de esta página difieren de la inglesa, prevalece la versión en inglés.",
   tldrLabel: "Resumen",
   tldrNotice: "Los títulos, las líneas de resumen y el compendio son atajos amistosos. Por motivos legales no son vinculantes y no sustituyen al texto que hay debajo. Si difieren de él, se aplica el texto completo.",

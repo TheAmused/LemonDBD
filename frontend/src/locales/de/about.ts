@@ -1,7 +1,7 @@
 // frontend/src/locales/de/about.ts
 export default {
   lastUpdatedLabel: "Zuletzt aktualisiert",
-  lastUpdated: "31. Oktober 2026",
+  lastUpdated: "29. November 2026",
   pageTitle: "LemonDBD - Über uns",
   who: {
     heading: "Wer sind wir?",

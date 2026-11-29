@@ -4,7 +4,7 @@ export default {
   heading: "Terms of Service",
   tagline: "The terms on which the LemonDBD website and our Discord server are provided.",
   lastUpdatedLabel: "Last updated",
-  lastUpdated: "October 15, 2026",
+  lastUpdated: "November 29, 2026",
   translationNotice: "If the translated versions of this page differ from the English one, the English version prevails.",
   tldrLabel: "TL;DR",
   tldrNotice: "The TL;DR lines and the summary are only a reading aid. Only the full text below them is legally binding, and if they differ, the full text applies.",

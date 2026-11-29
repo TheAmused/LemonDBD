@@ -4,7 +4,7 @@ export default {
   heading: "Regeln",
   tagline: "Kurz, fair und nur ein bisschen verflucht. Einmal lesen, dann ab zum Paletten-Looping.",
   lastUpdatedLabel: "Zuletzt aktualisiert",
-  lastUpdated: "15. Oktober 2026",
+  lastUpdated: "29. November 2026",
   translationNotice: "Falls die übersetzten Fassungen dieser Seite von der englischen abweichen, gilt die englische Fassung.",
   tldrLabel: "Kurz gesagt",
   tldrNotice: "Die Titel, die Kurz-gesagt-Zeilen und die Zusammenfassung sind freundliche Abkürzungen. Aus rechtlichen Gründen sind sie nicht verbindlich und ersetzen nicht den Text darunter. Weichen sie davon ab, gilt der vollständige Text.",

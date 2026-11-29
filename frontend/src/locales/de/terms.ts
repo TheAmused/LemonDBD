@@ -4,7 +4,7 @@ export default {
   heading: "Nutzungsbedingungen",
   tagline: "Die Bedingungen, zu denen die Website von LemonDBD und unser Discord-Server angeboten werden.",
   lastUpdatedLabel: "Zuletzt aktualisiert",
-  lastUpdated: "15. Oktober 2026",
+  lastUpdated: "29. November 2026",
   translationNotice: "Falls die übersetzten Fassungen dieser Seite von der englischen abweichen, gilt die englische Fassung.",
   tldrLabel: "Kurz gesagt",
   tldrNotice: "Die Kurz-gesagt-Zeilen und die Zusammenfassung sind nur eine Lesehilfe. Rechtlich verbindlich ist nur der vollständige Text darunter, und wenn sie abweichen, gilt der vollständige Text.",

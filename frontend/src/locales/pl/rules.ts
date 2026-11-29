@@ -4,7 +4,7 @@ export default {
   heading: "Zasady społeczności",
   tagline: "Krótkie, uczciwe i tylko odrobinę przeklęte. Przeczytaj raz i wracaj kręcić morderców wokół palet.",
   lastUpdatedLabel: "Ostatnia aktualizacja",
-  lastUpdated: "15 października 2026",
+  lastUpdated: "29 listopada 2026",
   translationNotice: "Jeśli przetłumaczone wersje tej strony różnią się od angielskiej, pierwszeństwo ma wersja angielska.",
   tldrLabel: "W skrócie",
   tldrNotice: "Tytuły, linie „W skrócie” i podsumowanie to przyjazne skróty. Ze względów prawnych nie mają mocy wiążącej i nie zastępują tekstu pod nimi. Jeśli się z nim różnią, obowiązuje pełny tekst.",

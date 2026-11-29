@@ -4,7 +4,7 @@ export default {
   heading: "Términos del servicio",
   tagline: "Las condiciones en las que se ofrecen el sitio web de LemonDBD y nuestro servidor de Discord.",
   lastUpdatedLabel: "Última actualización",
-  lastUpdated: "15 de octubre de 2026",
+  lastUpdated: "29 de noviembre de 2026",
   translationNotice: "Si las versiones traducidas de esta página difieren de la inglesa, prevalece la versión en inglés.",
   tldrLabel: "Resumen",
   tldrNotice: "Las líneas de resumen y el compendio son solo una ayuda de lectura. Solo el texto completo que hay debajo es jurídicamente vinculante y, si difieren, se aplica el texto completo.",

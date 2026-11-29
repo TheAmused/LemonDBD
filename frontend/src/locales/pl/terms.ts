@@ -4,7 +4,7 @@ export default {
   heading: "Regulamin serwisu",
   tagline: "Warunki, na jakich udostępniamy stronę LemonDBD i nasz serwer Discord.",
   lastUpdatedLabel: "Ostatnia aktualizacja",
-  lastUpdated: "15 października 2026",
+  lastUpdated: "29 listopada 2026",
   translationNotice: "Jeśli przetłumaczone wersje tej strony różnią się od angielskiej, pierwszeństwo ma wersja angielska.",
   tldrLabel: "W skrócie",
   tldrNotice: "Linie „W skrócie” i podsumowanie są wyłącznie pomocą w czytaniu. Prawnie wiążący jest tylko pełny tekst pod nimi, a jeśli się różnią, obowiązuje pełny tekst.",

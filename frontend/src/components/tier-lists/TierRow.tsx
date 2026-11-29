@@ -57,7 +57,8 @@ export const TierRow = React.memo(function TierRow({
   return (
     <section
       aria-label={formatMessage(t.tierAria, { label: tier.label })}
-      className="flex-1 grid grid-cols-tier-label-xs phone-lg:grid-cols-tier-label-sm sm:max-wide-2k:grid-cols-tier-label-md wide-2k:grid-cols-tier-label-lg overflow-hidden rounded-card border border-border-color bg-bg-surface shadow-xs group-data-[fit]/board:grid-cols-[var(--badge-w)_minmax(0,1fr)]!"
+      // `grow shrink-0`, never `flex-1`: a row shares out spare height but is never shorter than its tiles.
+      className="grow shrink-0 grid grid-cols-tier-label-xs phone-lg:grid-cols-tier-label-sm sm:max-wide-2k:grid-cols-tier-label-md wide-2k:grid-cols-tier-label-lg overflow-hidden rounded-card border border-border-color bg-bg-surface shadow-xs group-data-[fit]/board:grid-cols-[var(--badge-w)_minmax(0,1fr)]!"
     >
       {/* Clicking the badge or the row drops the selected tile here, a pointer shortcut
           for the row's own "Move here" button (role="presentation": no second control). */}

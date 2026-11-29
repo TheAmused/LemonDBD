@@ -84,6 +84,35 @@ test('MapCard shows the in-game photo thumbnail when the map has one', () => {
   assert.ok(html.includes('object-cover'));
 });
 
+test('The picture frame fills its card, and computers get a wider card than phones and tablets', () => {
+  const render = (map: MapRealm) =>
+    renderWithDictionary(React.createElement(MapCard, { map, backendBase: 'http://localhost:5000', onSelect: () => {} }));
+  const classesOf = (html: string, tag: 'button' | 'div') =>
+    (html.match(new RegExp(`<${tag}[^>]*class="([^"]*)"`))?.[1] ?? '').split(' ');
+  const photo = render({ ...sampleMap, photo_local_path: 'maps/photos/autohaven_wreckers/azarovs_resting_place.webp' });
+  const callout = render(sampleMap);
+
+  for (const html of [photo, callout]) {
+    const frame = classesOf(html, 'div');
+    assert.ok(frame.includes('w-full'));
+    // A width of its own could be larger than the card's inside, and the picture would spill over the frame.
+    assert.deepEqual(frame.filter((c) => c !== 'w-full' && /(^|:)w-/.test(c)), []);
+  }
+  assert.ok(classesOf(photo, 'button').includes('pointer-fine:md:w-57'));
+  assert.ok(classesOf(callout, 'button').includes('pointer-fine:md:w-45'));
+});
+
+test('The picture covers the top and sides of the card: only the name has padding', () => {
+  const html = renderWithDictionary(
+    React.createElement(MapCard, { map: sampleMap, backendBase: 'http://localhost:5000', onSelect: () => {} })
+  );
+  const card = (html.match(/<button[^>]*class="([^"]*)"/)?.[1] ?? '').split(' ');
+  const frame = (html.match(/<div[^>]*class="([^"]*)"/)?.[1] ?? '').split(' ');
+  assert.deepEqual(card.filter((c) => /^(p|px|py|pt|gap)-/.test(c)), []);
+  assert.ok(card.includes('overflow-hidden'), 'the card rounds the corners of the picture');
+  assert.ok(!frame.some((c) => c.startsWith('rounded')), 'the picture has no inner rounded frame');
+});
+
 test('A variation after the first is marked as removed from the game but stays clickable', () => {
   const render = (name: string) =>
     renderWithDictionary(

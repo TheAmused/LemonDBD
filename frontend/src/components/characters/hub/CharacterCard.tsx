@@ -17,6 +17,7 @@ import {
 import { Button } from '@/components/common/Button';
 import { Surface } from '@/components/common/Surface';
 import { Img } from '@/components/common/Img';
+import { TileCaption } from '@/components/common/TileCaption';
 interface CharacterCardProps {
   char: CharacterItem;
   locale: string;
@@ -131,11 +132,11 @@ export function CharacterCard({
         )}
       </div>
 
-      <div className="pointer-events-none relative z-20 shrink-0 border-t border-border-color bg-bg-surface px-2 py-2.5 transition-colors group-hover:bg-bg-elevated sm:py-3">
+      <TileCaption as="div" className="pointer-events-none relative z-20">
         <h3 className="w-full truncate px-1 text-center text-mini font-extrabold leading-tight text-text-primary transition-colors group-hover:text-accent-red sm:text-xs md:text-sm">
           {char.name}
         </h3>
-      </div>
+      </TileCaption>
     </Surface>
   );
 }

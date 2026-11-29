@@ -37,7 +37,7 @@ export default {
         "harass, bully or threaten any person, or incite hatred or violence against a person or group, whether because of who they are or how they play;",
         "disclose another person's private information, such as real names, addresses or private messages, without their consent;",
         "publish sexual content involving minors, or sexual content about real private individuals;",
-        "impersonate another user, <brand>LemonTeam</brand> or the developers of the game;",
+        "impersonate another user, <brand>LemonalTeam</brand> or the developers of the game;",
         "post spam, unsolicited advertising, mass mentions or invitation links on the Server, or post off-topic content in channels with a set topic.",
       ],
       closing: [
@@ -101,8 +101,8 @@ export default {
       heading: "See something? Say something",
       tldr: "Found a bug or a rule-breaker? Tell us.",
       paragraphs: [
-        "Use the <b>Report Bug</b> button in the sidebar to report bugs, incorrect data or translation errors. To report a breach of these Rules, abuse or any private matter, write to [{contactEmail}](mailto:{contactEmail}), or contact a member of <brand>LemonTeam</brand> on the Server.",
-        "To report a tier list, Smash or Pass roster or custom minigame that someone shared with you, sign in and use its <b>Report content</b> button. A member of <brand>LemonTeam</brand> will review it.",
+        "Use the <b>Report Bug</b> button in the sidebar to report bugs, incorrect data or translation errors. To report a breach of these Rules, abuse or any private matter, write to [{contactEmail}](mailto:{contactEmail}), or contact a member of <brand>LemonalTeam</brand> on the Server.",
+        "To report a tier list, Smash or Pass roster or custom minigame that someone shared with you, sign in and use its <b>Report content</b> button. A member of <brand>LemonalTeam</brand> will review it.",
         "Reports should be truthful, specific and courteous. Knowingly false reports, spam, and the use of the report form to harass another person are themselves breaches of these Rules.",
       ],
       items: [],

@@ -6,7 +6,7 @@ export default {
   who: {
     heading: "¿Quiénes somos?",
     paragraphs: [
-      "<brand>LemonDBD</brand> lo crean 2 desarrolladores, <b>TheAmused</b> y <b>PabloPicasso</b>, es decir, <brand>LemonTeam</brand>.",
+      "<brand>LemonDBD</brand> lo crean 2 desarrolladores, <b>TheAmused</b> y <b>PabloPicasso</b>, es decir, <brand>LemonalTeam</brand>.",
       "Empezamos a jugar a <i>Dead by Daylight</i> en 2021, cuando salió el capítulo <i>Portrait of a Murder</i> (<i>La Artista</i> y <i>Jonah Vasquez</i>), y desde entonces somos grandes fans.",
       "<b>TheAmused</b> es un <i>Meghead</i>, mientras que <b>PabloPicasso</b> prefiere jugar de <i>asesino</i>.",
     ],

@@ -11,9 +11,9 @@ import { en, pl, de, es, ja } from '@/locales';
 
 describe('RichText: Semantic Formatting & i18n Markup', () => {
   it('renders <brand> and [brand] tags with bold accent-red styling', () => {
-    const html1 = renderWithDictionary(React.createElement(RichText, { text: 'Welcome to <brand>LemonDBD</brand> by <brand>LemonTeam</brand>!' }));
+    const html1 = renderWithDictionary(React.createElement(RichText, { text: 'Welcome to <brand>LemonDBD</brand> by <brand>LemonalTeam</brand>!' }));
     assert.ok(html1.includes('text-accent-red') && html1.includes('font-extrabold'), 'Brand tag must have bold red styling');
-    assert.ok(html1.includes('LemonDBD') && html1.includes('LemonTeam'), 'Brand name must be rendered');
+    assert.ok(html1.includes('LemonDBD') && html1.includes('LemonalTeam'), 'Brand name must be rendered');
 
     const html2 = renderWithDictionary(React.createElement(RichText, { text: 'Using [brand]LemonDBD[/brand]' }));
     assert.ok(html2.includes('text-accent-red'), 'BBCode brand tag must have red styling');
@@ -42,7 +42,8 @@ describe('Locale Dictionaries: Semantic Tag Consistency', () => {
     it(`${loc} about copy marks the brand, the authors and the game`, () => {
       const about = JSON.stringify(dict.about);
       assert.ok(about.includes('<brand>LemonDBD</brand>'), `${loc}: LemonDBD in <brand>`);
-      assert.ok(about.includes('<brand>LemonTeam</brand>'), `${loc}: LemonTeam in <brand>`);
+      assert.ok(about.includes('<brand>LemonalTeam</brand>'), `${loc}: LemonalTeam in <brand>`);
+      assert.ok(!JSON.stringify(dict).includes('LemonTeam'), `${loc}: the old team name is gone from every page`);
       assert.ok(about.includes('<b>TheAmused</b>') && about.includes('<b>PabloPicasso</b>'), `${loc}: authors in <b>`);
       assert.ok(about.includes('<i>Dead by Daylight</i>'), `${loc}: game title in <i>`);
       assert.ok(about.includes('<i>Meghead'), `${loc}: Meghead in <i>`);

@@ -37,7 +37,7 @@ export default {
         "Personen zu belästigen, zu mobben oder zu bedrohen oder zu Hass oder Gewalt gegen eine Person oder Gruppe aufzurufen, sei es wegen ihrer Identität oder ihrer Spielweise;",
         "private Informationen anderer, etwa echte Namen, Adressen oder private Nachrichten, ohne deren Einwilligung offenzulegen;",
         "sexuelle Inhalte mit Minderjährigen oder sexuelle Inhalte über reale Privatpersonen zu veröffentlichen;",
-        "sich als andere Nutzer, <brand>LemonTeam</brand> oder die Entwickler des Spiels auszugeben;",
+        "sich als andere Nutzer, <brand>LemonalTeam</brand> oder die Entwickler des Spiels auszugeben;",
         "auf dem Server Spam, unerwünschte Werbung, Massenerwähnungen oder Einladungslinks zu posten oder in Kanälen mit festem Thema vom Thema abzuweichen.",
       ],
       closing: [
@@ -101,8 +101,8 @@ export default {
       heading: "Etwas gesehen? Sag Bescheid",
       tldr: "Einen Fehler oder einen Regelbrecher entdeckt? Sag es uns.",
       paragraphs: [
-        "Nutze die Schaltfläche <b>Fehler melden</b> in der Seitenleiste, um Fehler, falsche Daten oder Übersetzungsfehler zu melden. Um einen Verstoß gegen diese Regeln, Missbrauch oder eine private Angelegenheit zu melden, schreibe an [{contactEmail}](mailto:{contactEmail}) oder kontaktiere ein Mitglied von <brand>LemonTeam</brand> auf dem Server.",
-        "Um eine Tier-Liste, ein Smash-or-Pass-Roster oder ein eigenes Minispiel zu melden, das dir jemand geschickt hat, melde dich an und nutze die Schaltfläche <b>Inhalt melden</b>. Ein Mitglied von <brand>LemonTeam</brand> prüft es.",
+        "Nutze die Schaltfläche <b>Fehler melden</b> in der Seitenleiste, um Fehler, falsche Daten oder Übersetzungsfehler zu melden. Um einen Verstoß gegen diese Regeln, Missbrauch oder eine private Angelegenheit zu melden, schreibe an [{contactEmail}](mailto:{contactEmail}) oder kontaktiere ein Mitglied von <brand>LemonalTeam</brand> auf dem Server.",
+        "Um eine Tier-Liste, ein Smash-or-Pass-Roster oder ein eigenes Minispiel zu melden, das dir jemand geschickt hat, melde dich an und nutze die Schaltfläche <b>Inhalt melden</b>. Ein Mitglied von <brand>LemonalTeam</brand> prüft es.",
         "Meldungen sollten wahrheitsgemäß, konkret und höflich sein. Wissentlich falsche Meldungen, Spam und die Nutzung des Meldeformulars zur Belästigung anderer sind selbst Verstöße gegen diese Regeln.",
       ],
       items: [],

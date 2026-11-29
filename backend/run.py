@@ -1,38 +1,35 @@
+# backend/run.py
+"""The WSGI entry point. `gunicorn ... run:app` imports this.
+
+It used to do two other things, both wrong:
+
+1. `from app.models.character import Character` -- a table that no longer
+   exists. `characters` was split into `survivors` and `killers`, so this
+   import failed and gunicorn never started.
+
+2. `_seed_static_db_if_needed()`, which called `seed_from_static_json()` at
+   import time if the character count was zero. That was a *fourth* seeder, on
+   top of the three already consolidated into `static_db_seeder`, and the worst
+   placed of them: `create_app()` seeds under a Postgres advisory lock
+   (`pg_try_advisory_lock(8882026)`) precisely so that N gunicorn workers
+   booting at once do not race each other, and this ran outside that lock, in
+   every worker, after `create_app()` had already done the work.
+
+Both are gone. `create_app()` builds the schema and seeds; this module just
+exposes the app.
+"""
 import logging
-import os
-import threading
+
 from app import create_app
-from app.services.perk_service import PerkService
-from app.services.scraper_service import ScraperService
 
 logger = logging.getLogger(__name__)
+
 app = create_app()
 
-LOCK_FILE = "/tmp/dbd_initial_scrape.lock"
-
-
-def _run_initial_scrape_if_needed():
-    perk_service = PerkService()
-    if not perk_service.data_path.exists():
-        try:
-            # Atomic file creation across Gunicorn workers
-            fd = os.open(LOCK_FILE, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.close(fd)
-
-            def background_task():
-                logger.info("perks.json not found on startup. Triggering initial scrape...")
-                scraper = ScraperService()
-                scraper.run_sync_pipeline()
-                perk_service.reload_data()
-
-            thread = threading.Thread(target=background_task, daemon=True)
-            thread.start()
-        except OSError:
-            # Other Gunicorn workers fail gracefully without launching duplicate threads
-            pass
-
-
-_run_initial_scrape_if_needed()
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    host = app.config.get("HOST", "0.0.0.0")
+    port = int(app.config.get("PORT", 5000))
+    debug = bool(app.config.get("DEBUG", False))
+    logger.info(f"Starting LemonDBD server on {host}:{port} (debug={debug})")
+    app.run(host=host, port=port, debug=debug)

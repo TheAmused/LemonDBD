@@ -1,0 +1,235 @@
+// frontend/src/components/generator/modes/TarotDeckStage.tsx
+'use client';
+
+import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { DbdButton } from '@/components/common/Button';
+import type { Perk, RoleCategory, DrawnSlot } from '@/types/perks';
+import type { ChaosMutator } from '@/types/chaos';
+
+import type { TarotType } from '../lib/perkPicker';
+import { pickRandomLoadout, buildDrawnSlots, pickPerkTarotType } from '../lib/perkPicker';
+import { DEFAULT_TYPE_NAMES, tarotCard, tarotImageUrl, type TarotSide } from '../lib/tarotCards';
+import { getSlotInteraction } from '../lib/blindnessCurse';
+import { PerkSlot } from '../shared/PerkSlot';
+import { StageIdleColumn, StagePrompt, StageProp } from '../shared/StageIdle';
+import { playFanfare, playCardFlip } from '@/utils/perkAudio';
+import { useDictionary } from "@/context/DictionaryContext";
+import { TileButton } from '@/components/common/TileButton';
+import { Img } from '@/components/common/Img';
+import { publicImageThumb } from '@/utils/publicThumb';
+
+export interface TarotDeckStageProps {
+  role: RoleCategory;
+  activePlayablePerks: Perk[];
+  activeMutator: ChaosMutator | null;
+  onRollComplete: (slots: DrawnSlot[]) => void;
+  /** Fires once every card is flipped (analytics). The shuffle is not a finished loadout. */
+  onLoadoutComplete?: () => void;
+  revealedSlots: boolean[];
+  onRevealSlot: (idx: number) => void;
+  onSelectPerk: (perk: Perk) => void;
+  isBlind?: boolean;
+  backendBase?: string;
+  /** The loadout flipped last time, shown face up from the start. */
+  initialSlots?: DrawnSlot[];
+}
+
+interface TarotCard {
+  type: TarotType;
+  slot: DrawnSlot;
+  flipped: boolean;
+}
+
+/** Warm the browser/SW cache so a card flips onto an already-loaded face. */
+const preloadTarotFace = (slug: string): void => {
+  if (typeof Image === 'undefined') return;
+  new Image().src = publicImageThumb(tarotImageUrl(slug, 'face'));
+};
+
+/**
+ * Card art for a given type and side, with a graceful fallback if the file is
+ * ever missing (never renders a broken <img>; the face keeps its solid colour).
+ */
+const CardImage: React.FC<{ slug: string; side: TarotSide }> = ({ slug, side }) => {
+  const [errored, setErrored] = useState(false);
+
+  if (errored) return null;
+
+  return (
+    <Img
+      src={publicImageThumb(tarotImageUrl(slug, side))}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      onError={() => setErrored(true)}
+      className="pointer-events-none absolute inset-0 h-full w-full rounded-card object-cover"
+    />
+  );
+};
+
+export const TarotDeckStage: React.FC<TarotDeckStageProps> = ({
+      role,
+      activePlayablePerks,
+      activeMutator,
+      onRollComplete,
+      onLoadoutComplete,
+      revealedSlots,
+      onRevealSlot,
+      onSelectPerk,
+      isBlind = false,
+      initialSlots,
+    }) => {
+  const dict = useDictionary();
+  const [cards, setCards] = useState<TarotCard[] | null>(() =>
+    initialSlots?.length
+      ? initialSlots.map((slot) => ({
+          type: slot.perk ? pickPerkTarotType(slot.perk) : 'entity',
+          slot,
+          flipped: true,
+        }))
+      : null
+  );
+  const reduceMotion = useReducedMotion();
+
+  const typeNames = dict.generator.tarotCardNames || DEFAULT_TYPE_NAMES;
+
+  const handleShuffle = () => {
+    if (activePlayablePerks.length === 0) return;
+
+    const picked = pickRandomLoadout(activePlayablePerks, activeMutator, 4);
+    const slots = buildDrawnSlots(picked, activePlayablePerks);
+
+    const next: TarotCard[] = slots.map((slot) => ({
+      // Dealt once here, never while rendering: a perk with a secondary type
+      // can come up as that type's card (see pickPerkTarotType).
+      type: slot.perk ? pickPerkTarotType(slot.perk) : 'entity',
+      slot,
+      flipped: false,
+    }));
+    next.forEach((card) => preloadTarotFace(tarotCard(card.type, role).slug));
+    setCards(next);
+  };
+
+  const handleFlip = (idx: number) => {
+    if (!cards || cards[idx].flipped) return;
+
+    playCardFlip();
+    const next = cards.map((c, i) => (i === idx ? { ...c, flipped: true } : c));
+    setCards(next);
+
+    if (next.every((c) => c.flipped)) {
+      playFanfare();
+      onRollComplete(next.map((c) => c.slot));
+      onLoadoutComplete?.();
+    }
+  };
+
+  return (
+    <StageIdleColumn>
+      <StagePrompt>
+        {dict.generator.tarotTapToFlip}
+      </StagePrompt>
+
+      {cards ? (
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 md:gap-4 xl:grid-cols-4 max-w-full justify-items-center xl:gap-6 2xl:gap-8 wide:gap-10 wide-2k:gap-12 wide-4k:gap-16">
+          {cards.map((card, idx) => {
+            const { name, slug } = tarotCard(card.type, role);
+            const cardName = typeNames[name] || DEFAULT_TYPE_NAMES[name];
+            const { isObscured, onClick } = getSlotInteraction(
+              idx,
+              card.slot.perk,
+              activeMutator,
+              revealedSlots,
+              onRevealSlot,
+              onSelectPerk
+            );
+
+            return (
+              <div key={idx} style={{ perspective: '1200px' }}>
+                <motion.div
+                  className="relative h-44 w-32 phone:h-48 phone:w-36 sm:h-52 sm:w-36 md:h-60 md:w-40 lg:h-68 lg:w-48 xl:h-88 xl:w-60 2xl:h-110 2xl:w-72 wide:h-127.5 wide:w-84 wide-2k:h-145 wide-2k:w-96 wide-4k:h-170 wide-4k:w-110"
+                  style={{ transformStyle: 'preserve-3d' }}
+                  animate={{
+                    rotateY: card.flipped ? 180 : 0,
+                    scale: card.flipped && !reduceMotion ? [1, 1.08, 1] : 1,
+                  }}
+                  transition={{ duration: reduceMotion ? 0 : 0.5 }}
+                >
+                  {/* Back face: its own button so it's the only clickable
+                      element pre-flip -- disabled (and hit-tested out) once
+                      flipped, so it never nests inside the front face's
+                      PerkCard button. */}
+                  <button
+                    type="button"
+                    onClick={() => handleFlip(idx)}
+                    disabled={card.flipped}
+                    aria-label={cardName}
+                    className="group absolute inset-0 overflow-hidden rounded-control bg-gradient-to-br from-bg-elevated to-bg-primary cursor-pointer disabled:cursor-default border-2 border-transparent transition-all duration-300 hover:scale-[1.04] hover:border-accent-amber/70 hover:shadow-lg hover:shadow-accent-amber/40 active:scale-[0.97]"
+                    style={{ backfaceVisibility: 'hidden', pointerEvents: card.flipped ? 'none' : 'auto' }}
+                  >
+                    <CardImage slug={slug} side="back" />
+                  </button>
+
+                  {/* Front face: the same card stock as the back art (generated
+                      from it, see CardImage side="face"), revealing the perk
+                      in its diamond window instead of turning into a bare icon. */}
+                  <div
+                    className="absolute inset-0 flex flex-col items-center justify-between overflow-hidden rounded-card bg-bg-surface p-2 sm:p-2.5 xl:p-3 2xl:p-4 wide:p-5"
+                    style={{
+                      backfaceVisibility: 'hidden',
+                      transform: 'rotateY(180deg)',
+                      pointerEvents: card.flipped ? 'auto' : 'none',
+                    }}
+                  >
+                    <CardImage slug={slug} side="face" />
+                    {card.flipped && (
+                      <>
+                        <div className="relative z-10 pt-1 text-center">
+                          <span className="text-micro sm:text-tiny md:text-mini xl:text-xs 2xl:text-sm wide:text-base font-black uppercase tracking-spaced text-tarot-ink drop-shadow-xs">
+                            {cardName}
+                          </span>
+                        </div>
+                        <div className="relative z-10 flex flex-1 items-center justify-center">
+                          <PerkSlot
+                            perk={card.slot.perk}
+                            role={role}
+                            page={card.slot.page}
+                            slot={card.slot.slot}
+                            size="tarot"
+                            isObscured={isObscured}
+                            isBlind={isBlind}
+                            onClick={onClick}
+                          />
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </motion.div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <TileButton
+          onClick={handleShuffle}
+          disabled={activePlayablePerks.length === 0}
+          className="group"
+        >
+          <StageProp src={publicImageThumb('/images/randomizer/tarot.webp')} />
+        </TileButton>
+      )}
+
+      <DbdButton
+        role={role}
+        size="lg"
+        onClick={handleShuffle}
+        disabled={activePlayablePerks.length === 0}
+      >
+        {dict.generator.tarotShuffleButton}
+      </DbdButton>
+    </StageIdleColumn>
+  );
+};
+
+

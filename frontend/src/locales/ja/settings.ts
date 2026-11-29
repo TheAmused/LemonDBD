@@ -1,0 +1,22 @@
+// frontend/src/locales/ja/settings.ts
+export default {
+  pageTitle: '設定',
+  subtitle: 'サイト全体の機能、マッチの音響、視覚パフォーマンスを細かく調整します。',
+  audio: 'オーディオ',
+  soundEffects: '効果音',
+  soundEffectsDesc: '操作時やイベント発生時に効果音を再生します。',
+  music: '音楽',
+  musicDesc: 'ミニゲームやマッチ中にBGMを再生します。',
+  animations: 'インタラクティブアニメーション',
+  animationsDesc: '滑らかなアニメーションと視覚的フィードバック。主に Smash or Pass で使われます。',
+  gifs: 'GIF',
+  gifsDesc: 'アニメーション GIF を再生します。オフにすると静止画が表示されます。',
+  campfire: '焚き火パーティクル',
+  campfireDesc: '背景の焚き火パーティクルの密度と描画パフォーマンスを制御します。',
+  campfireOn: '最大',
+  campfireEco: 'エコ',
+  campfireOff: 'オフ',
+  content: 'コンテンツ＆フィルター',
+  nsfw: 'NSFW / 18+ コンテンツ',
+  nsfwDesc: '成人向けコンテンツ、際どいイラスト、規制解除カードを表示します。',
+} as const;

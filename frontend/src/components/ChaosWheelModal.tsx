@@ -1,93 +1,90 @@
 'use client';
+// frontend/src/components/ChaosWheelModal.tsx
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Skull, Sparkles, X, Check, Flame, ShieldAlert, Zap, Ban } from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
+import type { Dictionary } from '@/locales/types';
+import type { ChaosMutator } from '@/types/chaos';
+import { lookup, type ChaosMutatorCopy } from '@/utils/lookup';
+import { CHAOS_MUTATORS, getChaosMutatorsForRole } from '@/constants/chaosMutators';
+import { Button, DbdButton, type DbdButtonRole } from '@/components/common/Button';
+import { getLocalizedMutator } from './generator/lib/chaosMutatorLocalization';
 
-export interface ChaosMutator {
-  id: string;
-  name: string;
-  description: string;
-  type: 'curse' | 'buff';
-  icon: string;
-  badgeBg: string;
-  borderColor: string;
-  textColor: string;
-  blockedPerkKeywords?: string[];
-}
+import { tip } from '@/components/common/Tooltip';
+import { Modal } from '@/components/common/Modal';
+import { canvasEmojiFont, canvasFont } from '@/utils/canvasFont';
+import { useDictionary } from "@/context/DictionaryContext";
 
-export const CHAOS_MUTATORS: ChaosMutator[] = [
-  {
-    id: 'no_exhaustion',
-    name: 'No Exhaustion Perks',
-    description: 'Exhaustion perks are forbidden! Exhaustion perks are grayed out and strictly blocked from being selected.',
-    type: 'curse',
-    icon: '🚫',
-    badgeBg: 'bg-rose-950/90',
-    borderColor: 'border-rose-500',
-    textColor: 'text-rose-300',
-    blockedPerkKeywords: ['exhausted', 'exhaustion'],
-  },
-  {
-    id: 'blindness',
-    name: 'Curse of Blindness',
-    description: 'Perk icons and names are obscured during the trial! Rely purely on your memory.',
-    type: 'curse',
-    icon: '👁️',
-    badgeBg: 'bg-purple-950/90',
-    borderColor: 'border-purple-500',
-    textColor: 'text-purple-300',
-  },
-  {
-    id: 'meme_loadout',
-    name: 'Meme / Off-Meta Loadout',
-    description: 'Must run gimmick / off-meta perk combinations for maximum trial chaos!',
-    type: 'curse',
-    icon: '🤡',
-    badgeBg: 'bg-amber-950/90',
-    borderColor: 'border-amber-500',
-    textColor: 'text-amber-300',
-  },
-  {
-    id: 'hex_boon_only',
-    name: 'Hex & Boon Ritual',
-    description: 'Trial bound by ancient totems! Hex and Boon perks take priority.',
-    type: 'curse',
-    icon: '🔮',
-    badgeBg: 'bg-indigo-950/90',
-    borderColor: 'border-indigo-500',
-    textColor: 'text-indigo-300',
-  },
-  {
-    id: 'double_xp',
-    name: 'Double XP Blessing',
-    description: 'Earn 2x XP rewards upon completing this trial successfully!',
-    type: 'buff',
-    icon: '⚡',
-    badgeBg: 'bg-emerald-950/90',
-    borderColor: 'border-emerald-500',
-    textColor: 'text-emerald-300',
-  },
-];
+import { paletteColor } from '@/utils/themeColor';
+import { useOnValueChange } from '@/hooks/useOnValueChange';
+export { CHAOS_MUTATORS };
+export type { ChaosMutator };
 
 interface ChaosWheelModalProps {
   isOpen: boolean;
+  role: DbdButtonRole;
   onClose: () => void;
   onSelectMutator: (mutator: ChaosMutator) => void;
+  onClearMutator?: () => void;
   activeMutator: ChaosMutator | null;
-  dict: any;
 }
 
-export const ChaosWheelModal: React.FC<ChaosWheelModalProps> = ({
-  isOpen,
-  onClose,
-  onSelectMutator,
-  activeMutator,
-  dict,
-}) => {
+export function getMutatorDisplayLines(
+  m: ChaosMutator | string | null | undefined,
+  dict?: Dictionary
+): [string, string] {
+  if (!m) return ['', ''];
+  const id = typeof m === 'string' ? m : m.id;
+
+  // Check localized dictionary if available
+  const localized = lookup<ChaosMutatorCopy>(dict?.generator.chaosMutators, id);
+  if (localized?.line1) {
+    return [localized.line1, localized.line2 || ''];
+  }
+
+  switch (id) {
+    case 'no_exhaustion':  return ['Curse of', 'Exhaustion'];
+    case 'no_slowdown':    return ['No Slowdown', 'Perks'];
+    case 'blindness':      return ['Curse of', 'Blindness'];
+    case 'solo_queue':     return ['Curse of', 'Solitude'];
+    case 'chase_only':     return ['Pure', 'Bloodlust'];
+    case 'meme_loadout':   return ['Curse of the', 'Clown'];
+    case 'hex_boon_only':  return ['Hex & Boon', 'Ritual'];
+    case 'hex_roulette':   return ['Hex Totem', 'Madness'];
+    case 'negative_only':  return ['Curse of', 'Sacrifice'];
+    default: {
+      const rawName = (typeof m === 'string' ? m : m.name || '').trim();
+      if (!rawName) return ['', ''];
+      const parts = rawName.split(/\s+/).filter(Boolean);
+      if (parts.length > 2) {
+        const mid = Math.ceil(parts.length / 2);
+        return [parts.slice(0, mid).join(' '), parts.slice(mid).join(' ')];
+      }
+      return [parts[0] || rawName, parts.slice(1).join(' ')];
+    }
+  }
+}
+
+
+export const ChaosWheelModal: React.FC<ChaosWheelModalProps> = ({ isOpen, role, onClose, onSelectMutator, onClearMutator, activeMutator }) => {
+  const dict = useDictionary();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [isSpinning, setIsSpinning] = useState(false);
-  const [wonMutator, setWonMutator] = useState<ChaosMutator | null>(activeMutator);
+  // Modal mounts its content one render after `isOpen` flips, so the first draw must wait for the canvas.
+  const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
+  const setCanvas = useCallback((el: HTMLCanvasElement | null) => {
+    canvasRef.current = el;
+    setCanvasEl(el);
+  }, []);
+  const animFrameRef = useRef<number | null>(null);
   const angleRef = useRef<number>(0);
+
+  // Derive the mutator list from the current role
+  const mutators = getChaosMutatorsForRole(role);
+
+  const [isSpinning, setIsSpinning] = useState<boolean>(false);
+  const [wonMutator, setWonMutator] = useState<ChaosMutator | null>(activeMutator);
+
+  useOnValueChange(activeMutator, setWonMutator);
 
   const drawWheel = useCallback(() => {
     const canvas = canvasRef.current;
@@ -96,113 +93,142 @@ export const ChaosWheelModal: React.FC<ChaosWheelModalProps> = ({
     if (!ctx) return;
 
     const size = canvas.width;
+    const scale = size / 500;
+    // Canvas pixels per CSS pixel: the wheel is drawn at 800 but shown at about 300 on a phone.
+    const displayPx = canvas.clientWidth || size;
+    const pxPerCss = size / displayPx;
     const center = size / 2;
-    const radius = center - 24;
+    const radius = center - 26 * scale;
+    const hubRadius = 46 * scale;
 
     ctx.clearRect(0, 0, size, size);
 
-    const total = CHAOS_MUTATORS.length;
+    const total = mutators.length;
     const sliceAngle = (2 * Math.PI) / total;
 
-    // Slices background
     for (let i = 0; i < total; i++) {
       const startAngle = angleRef.current + i * sliceAngle;
       const endAngle = startAngle + sliceAngle;
-      const m = CHAOS_MUTATORS[i];
+      const m = mutators[i];
 
       ctx.beginPath();
       ctx.moveTo(center, center);
       ctx.arc(center, center, radius, startAngle, endAngle);
       ctx.closePath();
 
-      // Alternate gradient fill
-      const grad = ctx.createRadialGradient(center, center, 10, center, center, radius);
+      const grad = ctx.createRadialGradient(center, center, hubRadius, center, center, radius);
       if (m.type === 'curse') {
-        grad.addColorStop(0, '#31102f');
-        grad.addColorStop(1, i % 2 === 0 ? '#1e081e' : '#140414');
+        grad.addColorStop(0, i % 2 === 0 ? paletteColor('blood-850') : paletteColor('blood-800'));
+        grad.addColorStop(1, i % 2 === 0 ? paletteColor('blood-950') : paletteColor('blood-960'));
       } else {
-        grad.addColorStop(0, '#064e3b');
-        grad.addColorStop(1, '#022c22');
+        grad.addColorStop(0, paletteColor('emerald-900'));
+        grad.addColorStop(1, paletteColor('emerald-950'));
       }
 
       ctx.fillStyle = grad;
       ctx.fill();
 
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = m.type === 'curse' ? '#9333ea' : '#10b981';
+      ctx.lineWidth = 2.5 * scale;
+      ctx.strokeStyle = m.type === 'curse' ? paletteColor('red-700') : paletteColor('green-600');
       ctx.stroke();
 
-      // Draw Slice Text with Normalized Rotation (Never Upside Down)
-      ctx.save();
-      ctx.translate(center, center);
       const midAngle = startAngle + sliceAngle / 2;
-      ctx.rotate(midAngle);
+      const [line1, line2] = getMutatorDisplayLines(m, dict);
+      const contentRadius = 158 * scale;
 
-      // Normalize text rotation so left side of wheel reads left-to-right
-      const normalizedAngle = (midAngle % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-      const isLeft = normalizedAngle > Math.PI / 2 && normalizedAngle < (3 * Math.PI) / 2;
+      const cx = center + Math.cos(midAngle) * contentRadius;
+      const cy = center + Math.sin(midAngle) * contentRadius;
 
-      ctx.font = 'bold 13px system-ui, sans-serif';
-      ctx.fillStyle = '#f8fafc';
+      // Sizes are chosen in CSS pixels (the canvas is drawn at 800 and shown much smaller on a phone),
+      // then narrowed until the longest line fits the slice at this distance from the hub.
+      const sliceWidth = 2 * contentRadius * Math.sin(sliceAngle / 2) * 0.92;
+      let textPx = Math.min(12, Math.max(8.5, displayPx * 0.03)) * pxPerCss;
+      const iconPx = Math.min(26, Math.max(16, displayPx * 0.057)) * pxPerCss;
+      ctx.font = canvasFont('bold', textPx);
+      const widest = Math.max(ctx.measureText(line1).width, line2 ? ctx.measureText(line2).width : 0);
+      if (widest > sliceWidth) textPx = Math.max(7.5 * pxPerCss, (textPx * sliceWidth) / widest);
 
-      if (isLeft) {
-        ctx.rotate(Math.PI);
-        ctx.textAlign = 'left';
-        ctx.fillText(`${m.icon} ${m.name}`, -(radius - 35), 4);
-      } else {
-        ctx.textAlign = 'right';
-        ctx.fillText(`${m.icon} ${m.name}`, radius - 35, 4);
-      }
+      const lineH = textPx * 1.2;
+      const gap = 3 * pxPerCss;
+      const blockH = iconPx + gap + (line2 ? 2 : 1) * lineH;
+      const top = cy - blockH / 2;
 
+      ctx.save();
+      // Icon and label always face the user upright (no rotation).
+      ctx.font = canvasEmojiFont(iconPx);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(m.icon, cx, top + iconPx / 2);
+
+      ctx.font = canvasFont('bold', textPx);
+      ctx.fillStyle = paletteColor('slate-50');
+      const firstLineY = top + iconPx + gap + lineH / 2;
+      ctx.fillText(line1, cx, firstLineY);
+      if (line2) ctx.fillText(line2, cx, firstLineY + lineH);
       ctx.restore();
     }
 
-    // Center Hub Badge
+    // Outer wheel border
     ctx.beginPath();
-    ctx.arc(center, center, 42, 0, 2 * Math.PI);
-    ctx.fillStyle = '#0f172a';
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = '#e2e8f0';
+    ctx.arc(center, center, radius, 0, 2 * Math.PI);
+    ctx.lineWidth = 3 * scale;
+    ctx.strokeStyle = paletteColor('red-600');
     ctx.stroke();
 
-    ctx.fillStyle = '#f59e0b';
-    ctx.font = '900 11px system-ui, sans-serif';
+    // Center hub
+    ctx.beginPath();
+    ctx.arc(center, center, hubRadius, 0, 2 * Math.PI);
+    ctx.fillStyle = paletteColor('void-black');
+    ctx.fill();
+    ctx.lineWidth = 3.5 * scale;
+    ctx.strokeStyle = paletteColor('red-600');
+    ctx.stroke();
+
+    ctx.fillStyle = paletteColor('amber-500');
+    ctx.font = canvasFont('900', Math.round(13 * scale));
     ctx.textAlign = 'center';
-    ctx.fillText('CHAOS', center, center - 4);
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '700 9px system-ui, sans-serif';
-    ctx.fillText('WHEEL', center, center + 10);
+    ctx.textBaseline = 'middle';
+    ctx.fillText('CHAOS', center, center - 7 * scale);
+    ctx.fillStyle = paletteColor('zinc-400');
+    ctx.font = canvasFont('800', Math.round(10 * scale));
+    ctx.fillText('WHEEL', center, center + 9 * scale);
 
-    // Top Pointer Arrow
+    // Top pointer
     ctx.beginPath();
-    ctx.moveTo(center - 16, 4);
-    ctx.lineTo(center + 16, 4);
-    ctx.lineTo(center, 34);
+    ctx.moveTo(center - 18 * scale, 6 * scale);
+    ctx.lineTo(center + 18 * scale, 6 * scale);
+    ctx.lineTo(center, 40 * scale);
     ctx.closePath();
-    ctx.fillStyle = '#ef4444';
+    ctx.fillStyle = paletteColor('red-700');
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.5 * scale;
+    ctx.strokeStyle = paletteColor('white');
     ctx.stroke();
-  }, []);
+  }, [mutators, dict]);
 
   useEffect(() => {
     if (isOpen) {
       drawWheel();
     }
-  }, [isOpen, drawWheel]);
+  }, [isOpen, drawWheel, canvasEl]);
+
+  useEffect(() => {
+    return () => {
+      if (animFrameRef.current !== null) {
+        cancelAnimationFrame(animFrameRef.current);
+      }
+    };
+  }, []);
 
   const spinChaosWheel = () => {
     if (isSpinning) return;
     setIsSpinning(true);
     setWonMutator(null);
 
-    const total = CHAOS_MUTATORS.length;
+    const total = mutators.length;
     const sliceAngle = (2 * Math.PI) / total;
     const winningIdx = Math.floor(Math.random() * total);
 
-    // Calculate target angle so winning slice lands at 12 o'clock (top pointer)
     const targetAngle = (3 * Math.PI) / 2 - winningIdx * sliceAngle - sliceAngle / 2;
     const startAngle = angleRef.current;
     const fullSpins = 6 * 2 * Math.PI;
@@ -220,115 +246,107 @@ export const ChaosWheelModal: React.FC<ChaosWheelModalProps> = ({
       drawWheel();
 
       if (progress < 1) {
-        requestAnimationFrame(animate);
+        animFrameRef.current = requestAnimationFrame(animate);
       } else {
         angleRef.current = finalAngle % (2 * Math.PI);
         drawWheel();
         setIsSpinning(false);
-        const won = CHAOS_MUTATORS[winningIdx];
+        const won = mutators[winningIdx];
         setWonMutator(won);
+        // Notify parent of the new mutator selection — modal stays open
         onSelectMutator(won);
       }
     };
 
+    animFrameRef.current = requestAnimationFrame(animate);
   };
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const handleClearCurse = () => {
+    setWonMutator(null);
+    onClearMutator?.();
+  };
 
   if (!isOpen) return null;
 
+  // Same card for a fresh spin result and for the curse that was already active when the modal opened.
+  const shownMutator = wonMutator ?? activeMutator;
+  const locShown = shownMutator ? getLocalizedMutator(shownMutator, dict) : null;
+
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md cursor-pointer"
+    <Modal
+      isOpen
+      onClose={onClose}
+      variant="dialog"
+      size="xl"
+      title={dict.generator.chaosWheelTitle}
+      closeButtonAriaLabel={dict.modal.close}
+      ariaLabel={dict.generator.chaosWheelTitle}
+      ariaDescribedBy="chaos-modal-desc"
+      padded
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg rounded-3xl border border-purple-500/30 bg-slate-900 p-6 shadow-2xl shadow-purple-950/50 text-slate-100 cursor-default"
+    {dict.generator.chaosWheelDesc && (
+      <p id="chaos-modal-desc" className="max-w-lg mx-auto text-center type-strong-fluid text-text-secondary">
+        {dict.generator.chaosWheelDesc}
+      </p>
+    )}
+
+    <div className="relative flex flex-col items-center justify-center my-2 sm:my-4">
+      <canvas
+        ref={setCanvas}
+        width={800}
+        height={800}
+        aria-label={dict.generator.chaosWheelTitle}
+        className="w-chaos-wheel h-chaos-wheel sm:w-chaos-wheel-sm sm:h-chaos-wheel-sm md:w-chaos-wheel-md md:h-chaos-wheel-md xl:w-chaos-wheel-xl xl:h-chaos-wheel-xl 2xl:w-chaos-wheel-2xl 2xl:h-chaos-wheel-2xl max-w-full aspect-square transition-all duration-300"
+      />
+
+      <DbdButton
+        role={role}
+        size="md"
+        onClick={spinChaosWheel}
+        disabled={isSpinning}
+        className="mt-3 sm:mt-4 xl:mt-4 xl:px-8 xl:py-3 xl:text-sm 2xl:px-9 2xl:py-3 2xl:text-base"
       >
-        <button
-          onClick={onClose}
-          className="absolute right-4 top-4 rounded-xl p-2 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
-        >
-          <X className="h-5 w-5" />
-        </button>
+        {isSpinning
+          ? dict.generator.spinningCurses
+          : dict.generator.spinChaosWheel}
+      </DbdButton>
+    </div>
 
-        <div className="flex items-center gap-3 mb-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-900/50 border border-purple-500/40 text-purple-300">
-            <Skull className="h-6 w-6 animate-pulse" />
-          </div>
-          <div>
-            <h3 className="text-lg font-black tracking-wide text-white">
-              Chaos Wheel of Curses
-            </h3>
-            <p className="text-xs text-slate-400">
-              Spin to apply a single trial Curse or Buff to your 4 perk loadout.
-            </p>
-          </div>
-        </div>
-
-        {/* Wheel Canvas Container */}
-        <div className="relative flex flex-col items-center justify-center my-4">
-          <canvas
-            ref={canvasRef}
-            width={400}
-            height={400}
-            className="h-[300px] w-[300px] sm:h-[360px] sm:w-[360px] drop-shadow-[0_0_25px_rgba(147,51,234,0.3)]"
-          />
-
-          <button
-            onClick={spinChaosWheel}
-            disabled={isSpinning}
-            className={`mt-4 flex items-center gap-2 rounded-2xl px-6 py-3 font-extrabold text-sm shadow-lg transition-all ${
-              isSpinning
-                ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                : 'bg-gradient-to-r from-purple-600 via-rose-600 to-amber-600 text-white hover:brightness-110 active:scale-95 shadow-purple-900/50'
-            }`}
-          >
-            <Sparkles className={`h-4 w-4 ${isSpinning ? 'animate-spin' : ''}`} />
-            {isSpinning ? 'Spinning Chaos Curses...' : 'Spin Chaos Wheel!'}
-          </button>
-        </div>
-
-        {/* Won Mutator Display Card */}
-        {wonMutator && (
-          <div className={`mt-4 rounded-2xl border p-4 backdrop-blur-sm transition-all ${wonMutator.badgeBg} ${wonMutator.borderColor}`}>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <span className="text-2xl">{wonMutator.icon}</span>
-                <div>
-                  <h4 className={`text-sm font-extrabold ${wonMutator.textColor}`}>
-                    {wonMutator.name}
-                  </h4>
-                  <p className="text-xs text-slate-300 mt-0.5">
-                    {wonMutator.description}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-1 text-emerald-400 font-bold text-xs bg-emerald-950/80 px-2.5 py-1 rounded-lg border border-emerald-500/30">
-                <Check className="h-3.5 w-3.5" />
-                Active
-              </div>
+    {/* Spin result and already active curse share one card, with the Active badge. */}
+    {shownMutator && locShown && (
+      <div
+        aria-live="polite"
+        className={`mt-3 sm:mt-4 xl:mt-5 rounded-card border p-3 sm:p-4 bg-bg-primary ${shownMutator.borderColor || 'border-border-color'}`}
+      >
+        {/* On a phone the actions drop under the text, so the description gets the full width and is never cut. */}
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <span className="text-xl sm:text-2xl shrink-0" aria-hidden="true">{shownMutator.icon}</span>
+            <div className="min-w-0">
+              <h3 className={`text-xs sm:text-sm font-extrabold ${shownMutator.textColor}`}>
+                {locShown.name}
+              </h3>
+              <p className="text-xs text-text-secondary mt-0.5">{locShown.description}</p>
             </div>
           </div>
-        )}
-
-        <div className="mt-6 flex justify-end">
-          <button
-            onClick={onClose}
-            className="rounded-xl bg-slate-800 px-5 py-2.5 font-bold text-xs text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
-          >
-            Done
-          </button>
+          <div className="flex items-center justify-between gap-2 shrink-0 sm:justify-end">
+            <Button
+              type="button"
+              onClick={handleClearCurse}
+              {...tip(dict.generator.clearMutatorTooltip, undefined, 'action')} aria-label={dict.generator.clearMutatorTooltip}
+              variant="ghostDanger" size="sm"
+            >
+              <Trash2 className="icon-sm sm:icon-md" />
+              <span>{dict.generator.clearMutator}</span>
+            </Button>
+            <div className="flex items-center gap-1 text-accent-green type-strong-fluid bg-accent-green/10 px-2.5 py-1 rounded-chip border border-accent-green/30">
+              <Check className="icon-sm sm:icon-md" aria-hidden="true" />
+              <span>{dict.smashOrPass.active}</span>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    )}
+    </Modal>
   );
 };

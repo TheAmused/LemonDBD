@@ -1,0 +1,179 @@
+// frontend/src/components/streaks/ChallengeIntroModalShell.tsx
+'use client';
+
+import { Button } from '@/components/common/Button';
+import { SelectableCard } from '@/components/common/SelectableCard';
+
+import React from 'react';
+import { ChevronLeft, ScrollText } from 'lucide-react';
+import { Modal } from '@/components/common/Modal';
+import { useDictionary } from "@/context/DictionaryContext";
+import { Badge } from '@/components/common/Badge';
+import { Img } from '@/components/common/Img';
+import { TrophyIcon } from '@/components/icons/DbdIcons';
+
+export interface ChallengeIntroTile {
+  value: string;
+  label: string;
+  description?: string;
+  image: string;
+  disabled?: boolean;
+  disabledBadge?: string;
+  /** This tier has already been fully cleared -- shows a small trophy badge. */
+  completed?: boolean;
+  /** Killer count frozen at that completion, shown next to the gold badge. */
+  completedCount?: number | null;
+  /** Upgrades the badge to red -- cleared with the entire game roster. */
+  completedFull?: boolean;
+  /** Killer count frozen at that full-roster completion, shown next to the badge. */
+  completedFullCount?: number | null;
+}
+
+export interface ChallengeIntroModalShellProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  /** Omit to skip the explanatory intro box entirely, e.g. when a player is
+   *  just switching difficulty mid-run and already knows how the mode works. */
+  intro?: string;
+  /** What sets the highlighted tile apart, shown under the intro. */
+  detail?: string;
+  rulesLabel?: string;
+  onOpenRules?: () => void;
+  tiles: ChallengeIntroTile[];
+  /** A tile was clicked: it is only highlighted until the player accepts. */
+  onPickTile: (value: string) => void;
+  /** The highlighted tile, waiting to be accepted. */
+  pendingValue?: string;
+  onAccept: () => void;
+  acceptLabel: string;
+  acceptDisabled: boolean;
+  tileGridClassName: string;
+  escapeDisabled?: boolean;
+  /** The mode that is active right now, marked with the "Current" label. */
+  selectedValue?: string;
+  currentLabel: string;
+  /** Set on a second-level screen to show a back arrow next to the title. */
+  onBack?: () => void;
+}
+
+export const ChallengeIntroModalShell: React.FC<ChallengeIntroModalShellProps> = ({
+      isOpen,
+      onClose,
+      title,
+      intro,
+      detail,
+      rulesLabel,
+      onOpenRules,
+      tiles,
+      onPickTile,
+      pendingValue,
+      onAccept,
+      acceptLabel,
+      acceptDisabled,
+      tileGridClassName,
+      escapeDisabled,
+      selectedValue,
+      currentLabel,
+      onBack,
+    }) => {
+  const dict = useDictionary();
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      variant="dialog"
+      size="2xl"
+      closeOnEscape={!escapeDisabled}
+      title={title}
+      closeButtonAriaLabel={dict.modal.close}
+      headerLeft={
+        onBack ? (
+          <Button
+            variant="ghost"
+            size="md"
+            icon
+            onClick={onBack}
+            aria-label={dict.streaks.back}
+          >
+            <ChevronLeft aria-hidden="true" />
+          </Button>
+        ) : undefined
+      }
+      bodyClassName="p-5 sm:p-6"
+      footerClassName="justify-center"
+      footer={
+        <Button variant="primary" size="md" onClick={onAccept} disabled={acceptDisabled} className="min-w-40">
+          {acceptLabel}
+        </Button>
+      }
+    >
+      {(intro || detail || onOpenRules) && (
+        <div className="flex flex-col items-center gap-3 pb-5 text-center">
+          {intro && <p className="type-body-fluid font-semibold text-text-primary">{intro}</p>}
+          {detail && (
+            <p className="type-body-fluid text-text-secondary w-full">
+              {detail}
+            </p>
+          )}
+          {onOpenRules && (
+            <Button variant="secondary" size="sm" onClick={onOpenRules} leftIcon={<ScrollText className="icon-md" aria-hidden="true" />}>
+              {rulesLabel}
+            </Button>
+          )}
+        </div>
+      )}
+
+      <div className={`grid gap-3 sm:gap-4 ${tileGridClassName}`}>
+        {tiles.map((tile) => {
+          const isCurrent = tile.value === selectedValue;
+          const isPending = tile.value === pendingValue;
+          const labelClassName = tile.disabled
+            ? 'font-bold text-text-secondary'
+            : 'font-bold text-text-primary';
+          const badgeClassName = 'text-tiny font-bold uppercase tracking-wider text-text-muted';
+
+          const content = (
+            <>
+              <Img
+                src={tile.image}
+                alt=""
+                className="w-full max-w-22 sm:max-w-28 aspect-square rounded-card object-cover shadow-sm"
+              />
+              <span className={labelClassName}>{tile.label}</span>
+              {isCurrent && <span className={`${badgeClassName} text-current`}>{currentLabel}</span>}
+              {tile.disabledBadge && <span className={badgeClassName}>{tile.disabledBadge}</span>}
+            </>
+          );
+
+          return (
+            <SelectableCard
+              key={tile.value}
+              selected={isPending}
+              disabled={tile.disabled}
+              onClick={() => onPickTile(tile.value)}
+              className="group relative flex flex-col items-center gap-2 p-3 text-center sm:p-4"
+            >
+              {tile.completed && tile.completedFull ? (
+                <Badge tone="red" size="xs" plain className="absolute right-2 top-2">
+                  <TrophyIcon className="icon-xs" />
+                  {tile.completedFullCount != null && (
+                    <span className="text-tiny font-black leading-none">{tile.completedFullCount}</span>
+                  )}
+                </Badge>
+              ) : tile.completed ? (
+                <Badge tone="amber" size="xs" plain className="absolute right-2 top-2">
+                  <TrophyIcon className="icon-xs" />
+                  {tile.completedCount != null && (
+                    <span className="text-tiny font-black leading-none">{tile.completedCount}</span>
+                  )}
+                </Badge>
+              ) : null}
+              {content}
+            </SelectableCard>
+          );
+        })}
+      </div>
+    </Modal>
+  );
+};

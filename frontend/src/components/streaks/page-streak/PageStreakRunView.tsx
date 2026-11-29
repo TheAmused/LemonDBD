@@ -1,221 +1,264 @@
 'use client';
+// frontend/src/components/streaks/page-streak/PageStreakRunView.tsx
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ChevronIcon } from '@/components/icons/DbdIcons';
+import { buttonClassName } from '@/components/common/Button';
 import { usePageStreakRun } from './usePageStreakRun';
 import { RunHeader } from './RunHeader';
 import { PerkPageGrid } from './PerkPageGrid';
-import { BuildBar } from './BuildBar';
-import { RunHistory } from './RunHistory';
-import { StartRunPanel } from './StartRunPanel';
-import { usePerkArtwork } from './usePerkArtwork';
-import { Confetti } from './Confetti';
+import { BuildPanel } from './BuildPanel';
+import { StreakActionBar, StreakActionButton } from '../StreakActionBar';
+import { PageStreakRulesModal } from './PageStreakRulesModal';
+import { PageStreakStatsDrawer } from './PageStreakStatsDrawer';
+import { ChallengeErrorBanner, ChallengePanel, ChallengeVictoryCard } from '../ChallengePanel';
+import { ChallengeProgress } from '../ChallengeProgress';
+import { ChallengeCompletionHistoryDrawer, Confetti, AbandonConfirmModal } from '../lazyChallengeParts';
+import { useCelebrateOnRise, useCelebration } from '../useCelebration';
+import { avatarThumbFromPath, getIconThumbUrl } from '@/utils/thumbUrl';
+import { attemptsStarted } from '@/utils/challengeAttempts';
+import { useDictionary, useLocale } from '@/context/DictionaryContext';
+import { useStoredItem } from '@/hooks/useStoredItem';
+import {
+  pageStreakBuildStorageKey,
+  pickedPerks,
+  readPageStreakBuild,
+  serializePageStreakBuild,
+  togglePerk,
+  type PageStreakBuild,
+} from '@/utils/pageStreakBuild';
+import { useCharacterDisplayName } from '@/context/DisplayNamesContext';
+import { SegmentedControl } from '@/components/common/SegmentedControl';
+import { useOnValueChange } from '@/hooks/useOnValueChange';
 
 interface PageStreakRunViewProps {
-  locale: string;
   killer: string;
 }
 
-const SectionLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="mb-2.5 mt-6 flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-widest text-slate-600">
-    <span>{children}</span>
-    <span className="h-px flex-1 bg-slate-800" />
-  </div>
-);
-
-export const PageStreakRunView: React.FC<PageStreakRunViewProps> = ({ locale, killer }) => {
-  const { run, loading, busy, error, startRun, submitResult, resetRun } = usePageStreakRun(killer);
-  const { iconByPerk, avatarByKiller } = usePerkArtwork();
-  const [selected, setSelected] = useState<string[]>([]);
-  const [showNextPage, setShowNextPage] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
-  const [confirmingReset, setConfirmingReset] = useState(false);
-  const [lastWasLoss, setLastWasLoss] = useState(false);
-  const [celebrating, setCelebrating] = useState(false);
-
-  // A new page (or a new attempt) always starts from an empty, unconfirmed build.
+export const PageStreakRunView: React.FC<PageStreakRunViewProps> = ({ killer }) => {
+  const dict = useDictionary();
+  const killerDisplayName = useCharacterDisplayName()(killer);
+  const router = useRouter();
+  const locale = useLocale();
+  const { run, stats, completions, loading, busy, error, errorStatus, startRun, lockPages, submitResult, abandonRun } = usePageStreakRun(killer);
+  // A killer the player does not have (typed into the address bar, or no longer owned) has no run to show.
+  const killerUnavailable = errorStatus === 404;
+  const backHref = `/${locale}/streaks/killer/page-streak`;
   useEffect(() => {
-    setSelected([]);
-    setConfirmed(false);
-  }, [run?.current_page, run?.attempt, run?.status]);
+    if (killerUnavailable) router.replace(backHref);
+  }, [killerUnavailable, router, backHref]);
+  const iconByPerk = React.useMemo(() => {
+    const entries = Object.entries(run?.perk_icons ?? {});
+    return Object.fromEntries(
+      entries.map(([name, path]) => [name, getIconThumbUrl(path, 128)]).filter(([, url]) => url)
+    ) as Record<string, string>;
+  }, [run?.perk_icons]);
+  // The page the preview tab was opened on, so moving to the next page drops back to the current page tab.
+  const [previewPageKey, setPreviewPageKey] = useState('');
+  const [savedBuild, saveBuild] = useStoredItem(pageStreakBuildStorageKey(killer));
+  const [confirmingAbandon, setConfirmingAbandon] = useState(false);
+  const [isRulesOpen, setIsRulesOpen] = useState(false);
+  const [isStatsOpen, setIsStatsOpen] = useState(false);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  // What the last reported result was; the next page's entrance follows it (see pageVariant).
+  const [lastResult, setLastResult] = useState<'win' | 'loss'>('win');
+  const { celebrating, celebrate } = useCelebration();
 
-  // Fire once when the run flips to completed, not on every later render or reload.
-  const wasCompletedRef = useRef(false);
+  // Opening a killer with no run starts one straight away. A failed start sets `error`,
+  // which stops this from retrying in a loop.
+  const autoStartedRef = useRef(false);
   useEffect(() => {
-    const isCompleted = run?.status === 'completed';
-    if (isCompleted && !wasCompletedRef.current) {
-      setCelebrating(true);
-      const timer = setTimeout(() => setCelebrating(false), 3500);
-      wasCompletedRef.current = true;
-      return () => clearTimeout(timer);
-    }
-    if (!isCompleted) {
-      wasCompletedRef.current = false;
-    }
-  }, [run?.status]);
+    if (loading || run || busy || error || killerUnavailable || autoStartedRef.current) return;
+    autoStartedRef.current = true;
+    void startRun();
+  }, [loading, run, busy, error, killerUnavailable, startRun]);
+  // Abandoning (or another killer) leaves no run again, so allow the next auto-start.
+  useEffect(() => {
+    if (run) autoStartedRef.current = false;
+  }, [run, killer]);
+
+  useCelebrateOnRise(run?.status === 'completed', celebrate);
+
+  // Fixed when the page changes, so the page that is leaving never replays an animation while the result is in flight.
+  const pageKey = run ? `${run.attempt}-${run.current_page}` : '';
+  const [pageVariant, setPageVariant] = useState<'reset' | 'enter'>('enter');
+  useOnValueChange(pageKey, () => setPageVariant(lastResult === 'loss' ? 'reset' : 'enter'));
 
   const currentPagePerks = run ? run.pages[run.current_page - 1] ?? [] : [];
   const buildSize = Math.min(4, currentPagePerks.length);
+  // The build lives in localStorage, so a refresh keeps it. A new page (or a new attempt) always starts from an
+  // empty, unconfirmed one: the saved build is only used when it was made for this very page and attempt.
+  const buildKey = run ? `${run.id}-${run.attempt}-${run.current_page}-${run.status}` : '';
+  const build = readPageStreakBuild(savedBuild, buildKey, currentPagePerks, buildSize);
+  const selected = pickedPerks(build);
+  const { confirmed } = build;
+  const updateBuild = (next: PageStreakBuild) => saveBuild(serializePageStreakBuild(buildKey, next));
   const nextPagePerks = run && run.current_page < run.page_count ? run.pages[run.current_page] : [];
+  const viewingNext = nextPagePerks.length > 0 && previewPageKey === pageKey;
 
-  const toggle = (name: string) =>
-    setSelected((prev) => {
-      if (prev.includes(name)) return prev.filter((n) => n !== name);
-      if (prev.length >= buildSize) return prev;
-      return [...prev, name];
-    });
+  const toggle = (name: string) => updateBuild(togglePerk(build, name));
+  // Locking the build also freezes the run's perk pool; a run that is already frozen has nothing to lock.
+  const confirmBuild = async () => {
+    if (run && !run.pool_frozen && !(await lockPages())) return;
+    updateBuild({ ...build, confirmed: true });
+  };
 
   return (
-    <div>
+    <div className={run && run.status !== 'completed' ? 'pb-16' : ''}>
       <Confetti active={celebrating} />
-      <Link
-        href={`/${locale}/streaks/killer/page-streak`}
-        className="inline-flex items-center gap-1.5 rounded text-xs font-bold text-slate-500 transition-colors hover:text-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        <span>Back to killers</span>
-      </Link>
 
-      {error && (
-        <p className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/[0.07] px-4 py-3 text-xs text-rose-300">
-          {error}
-        </p>
+      {/* With a run on screen the button lives in its header; before that (loading, an unavailable killer) it stands alone. */}
+      {(loading || killerUnavailable || !run) && (
+        <Link href={backHref} className={buttonClassName('secondary', 'sm', 'mt-4')}>
+          <ChevronIcon className="icon-sm rotate-180" aria-hidden="true" />
+          <span>{dict.streaks.back}</span>
+        </Link>
       )}
 
-      {loading && <p className="py-10 text-center text-xs text-slate-500">Loading streak…</p>}
-
-      {!loading && !run && (
-        <div className="mt-5">
-          <StartRunPanel killer={killer} busy={busy} onStart={startRun} />
+      {error && !killerUnavailable && (
+        <div className="mt-4">
+          <ChallengeErrorBanner message={error} />
         </div>
       )}
 
-      {!loading && run && (
-        <div className="mt-5">
-          <RunHeader run={run} avatarSrc={avatarByKiller[run.killer]} />
+      {(loading || killerUnavailable) && (
+        <p className="py-10 text-center text-xs text-text-muted">
+          {dict.streaks.loadingStreak}
+        </p>
+      )}
 
+      {!loading && !killerUnavailable && run && (
+        <div className="mt-4 [&>*:last-child]:mb-0">
+          <ChallengePanel
+            progress={
+              <ChallengeProgress
+                current={run.status === 'completed' ? run.page_count : run.current_page - 1}
+                total={run.page_count}
+                checkpoints={[]}
+              />
+            }
+            header={
+              <RunHeader
+                run={run}
+                backHref={backHref}
+                onOpenAbandon={() => setConfirmingAbandon(true)}
+                onOpenRules={() => setIsRulesOpen(true)}
+                onOpenStats={() => setIsStatsOpen(true)}
+                onOpenHistory={() => setIsHistoryOpen(true)}
+              />
+            }
+          >
           {run.status === 'completed' ? (
-            <div className="mt-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.07] px-5 py-6 text-center">
-              <p className="text-sm font-extrabold text-emerald-400">All {run.page_count} pages cleared on {killer}</p>
-              <p className="mt-1 text-xs text-slate-400">Reset the run if you want to go through it again.</p>
-            </div>
+            <ChallengeVictoryCard
+              title={dict.streaks.pageStreakVictoryTitle}
+              subtitle={`${dict.streaks.pageStreakVictoryPrefix} ${killerDisplayName}`}
+            />
           ) : (
             <>
-              {confirmed && (
-                <div className="mt-5 flex flex-wrap gap-3 ps-rise">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      setLastWasLoss(false);
-                      submitResult(run.current_page, selected, 'win');
-                    }}
-                    className="flex-1 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-8 py-4 text-base font-extrabold tracking-wide text-emerald-400 transition-colors hover:bg-emerald-500/20 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50 motion-reduce:transition-none"
+              <StreakActionBar>
+                {confirmed ? (
+                  <>
+                    <StreakActionButton
+                      variant="red"
+                      disabled={busy}
+                      onClick={() => {
+                        setLastResult('loss');
+                        void submitResult(run.current_page, selected, 'loss');
+                      }}
+                    >
+                      {dict.streaks.loseMatch}
+                    </StreakActionButton>
+                    <StreakActionButton
+                      variant="green"
+                      disabled={busy}
+                      onClick={() => {
+                        setLastResult('win');
+                        void submitResult(run.current_page, selected, 'win');
+                      }}
+                    >
+                      {dict.streaks.winMatch}
+                    </StreakActionButton>
+                  </>
+                ) : (
+                  <StreakActionButton
+                    variant="red"
+                    disabled={busy || selected.length !== buildSize}
+                    onClick={() => { void confirmBuild(); }}
                   >
-                    Win
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      setLastWasLoss(true);
-                      submitResult(run.current_page, selected, 'loss');
-                    }}
-                    className="flex-1 rounded-xl border border-rose-500/35 bg-rose-500/10 px-8 py-4 text-base font-extrabold tracking-wide text-rose-400 transition-colors hover:bg-rose-500/20 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:opacity-50 motion-reduce:transition-none"
-                  >
-                    Loss
-                  </button>
-                </div>
-              )}
-              <SectionLabel>Page {run.current_page} — pick {buildSize} perks</SectionLabel>
-              <PerkPageGrid
-                key={`${run.attempt}-${run.current_page}`}
-                perks={currentPagePerks}
-                selected={selected}
-                onToggle={toggle}
-                variant={lastWasLoss ? 'reset' : 'enter'}
-                iconByPerk={iconByPerk}
-              />
-
-              <SectionLabel>Your build</SectionLabel>
-              <BuildBar
-                selected={selected}
-                size={buildSize}
-                confirmed={confirmed}
-                onConfirm={() => setConfirmed(true)}
-                iconByPerk={iconByPerk}
-              />
-
-              {nextPagePerks.length > 0 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setShowNextPage((open) => !open)}
-                    aria-expanded={showNextPage}
-                    className="mb-2.5 mt-6 flex w-full items-center gap-2 rounded font-mono text-[10.5px] uppercase tracking-widest text-slate-600 transition-colors hover:text-orange-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 motion-reduce:transition-none"
-                  >
-                    <ChevronRight
-                      className={`h-3.5 w-3.5 transition-transform duration-300 motion-reduce:transition-none ${
-                        showNextPage ? 'rotate-90' : ''
-                      }`}
-                    />
-                    <span>Next up — page {run.current_page + 1}</span>
-                    <span className="h-px flex-1 bg-slate-800" />
-                  </button>
-                  {/* grid-template-rows animates 0fr -> 1fr, which height:auto cannot do */}
-                  <div
-                    aria-hidden={!showNextPage}
-                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
-                      showNextPage ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                    }`}
-                  >
-                    <div className="overflow-hidden">
-                      <PerkPageGrid perks={nextPagePerks} dimmed iconByPerk={iconByPerk} />
+                    {dict.streaks.confirmBuild}
+                  </StreakActionButton>
+                )}
+              </StreakActionBar>
+              <div className="grid gap-4 lg:grid-cols-main-aside">
+                <div>
+                  {nextPagePerks.length > 0 && (
+                    <div className="mb-3 flex justify-center">
+                      <SegmentedControl<'current' | 'next'>
+                        ariaLabel={dict.streaks.pageLabel}
+                        size="sm"
+                        value={viewingNext ? 'next' : 'current'}
+                        onChange={(which) => setPreviewPageKey(which === 'next' ? pageKey : '')}
+                        options={[
+                          { value: 'current', label: `${dict.streaks.pageLabel} ${run.current_page}`, activeClassName: 'bg-bg-surface text-text-primary', activeTextColor: 'text-text-primary' },
+                          { value: 'next', label: `${dict.streaks.pageLabel} ${run.current_page + 1}`, activeClassName: 'bg-bg-surface text-text-primary', activeTextColor: 'text-text-primary' },
+                        ]}
+                      />
                     </div>
-                  </div>
-                </>
-              )}
+                  )}
+                  {viewingNext ? (
+                    <PerkPageGrid key={`${pageKey}-next`} perks={nextPagePerks} dimmed iconByPerk={iconByPerk} />
+                  ) : (
+                    <PerkPageGrid
+                      key={pageKey}
+                      perks={currentPagePerks}
+                      selected={selected}
+                      onToggle={confirmed ? undefined : toggle}
+                      locked={confirmed}
+                      variant={pageVariant}
+                      iconByPerk={iconByPerk}
+                    />
+                  )}
+                </div>
+
+                <aside className="order-first lg:order-none lg:flex lg:items-center lg:justify-center lg:border-l lg:border-border-color lg:pl-6">
+                  <BuildPanel
+                    slots={build.slots}
+                    iconByPerk={iconByPerk}
+                    killerName={killerDisplayName}
+                    avatarSrc={avatarThumbFromPath(run.killer_avatar, 128) || undefined}
+                  />
+                </aside>
+              </div>
             </>
           )}
+          </ChallengePanel>
 
-          <SectionLabel>History</SectionLabel>
-          <RunHistory history={run.history} iconByPerk={iconByPerk} />
+          <AbandonConfirmModal
+            open={confirmingAbandon}
+            busy={busy}
+            onCancel={() => setConfirmingAbandon(false)}
+            onConfirm={() => {
+              setConfirmingAbandon(false);
+              // An abandon with no match played keeps the attempt number, so the saved build would otherwise outlive it.
+              saveBuild(null);
+              void abandonRun();
+            }}
+          />
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            {confirmingReset ? (
-              <>
-                <span className="text-xs text-slate-400">Reset {killer} to page 1? History is kept.</span>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    setConfirmingReset(false);
-                    resetRun();
-                  }}
-                  className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-extrabold text-rose-400 disabled:opacity-50"
-                >
-                  Yes, reset
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmingReset(false)}
-                  className="rounded-lg border border-slate-800 px-3 py-1.5 text-xs font-bold text-slate-400"
-                >
-                  Cancel
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setConfirmingReset(true)}
-                className="flex items-center gap-1.5 text-xs font-bold text-slate-600 transition-colors hover:text-rose-400"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Reset this streak
-              </button>
-            )}
-          </div>
+          <PageStreakRulesModal isOpen={isRulesOpen} onClose={() => setIsRulesOpen(false)} />
+          <PageStreakStatsDrawer
+            isOpen={isStatsOpen}
+            onClose={() => setIsStatsOpen(false)}
+            stats={stats}
+            attempts={attemptsStarted(run)}
+          />
+          <ChallengeCompletionHistoryDrawer
+            isOpen={isHistoryOpen}
+            onClose={() => setIsHistoryOpen(false)}
+            completions={completions}
+          />
         </div>
       )}
     </div>

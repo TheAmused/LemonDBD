@@ -1,0 +1,21 @@
+// frontend/src/locales/ja/app.ts
+export default {
+  title: "LemonDBD",
+  perksVaultPageTitle: "LemonDBD - Dead by Daylight パーク保管庫",
+  perkRandomizerPageTitle: "LemonDBD - パークランダマイザー",
+  loadingPerks: "パーク保管庫を読み込み中...",
+  resetFilters: "フィルターをリセット",
+  adminPageTitle: "LemonDBD - 管理コントロールセンター",
+  achievementsPageTitle: "LemonDBD - 実績",
+  charactersPageTitle: "LemonDBD - キャラクター＆固有パーク",
+  resetPasswordPageTitle: "LemonDBD - パスワード再設定",
+  smashOrPassPageTitle: "LemonDBD - スマッシュ・オア・パス | 霧のロマンス",
+  streaksPageTitle: "LemonDBD - チャレンジ＆ストリーク",
+  userPageTitle: "LemonDBD - ユーザープロフィール",
+  homePageTitle: "LemonDBD - Dead by Daylight コンパニオン",
+  siteDescription: 'LemonDBD：Dead by Daylightの総合データベース。パークのランダマイザー、マップエクスプローラー、プレイヤーの相棒。',
+  loading: "読み込み中...",
+  notice: "お知らせ",
+  loadingPerksSub: 'サバイバーとキラーのパークを同期中',
+  siteBannerDismiss: "お知らせを閉じる",
+} as const;

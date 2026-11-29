@@ -20,11 +20,13 @@ $RECYCLE.BIN/
 *.swp
 *.swo
 
-# Superpowers & Tooling Cache
+# Superpowers & Tooling Cache (local only, never committed)
 .superpowers/
 
-# Local AI Assistant Notes
+# Local AI Assistant Notes & Tooling
 /CLAUDE.md
+.claude/
+docs/
 
 # SQLite Database Files
 *.db
@@ -36,6 +38,11 @@ $RECYCLE.BIN/
 .env
 .env.*
 !.env.example
+!.env.prod.example
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Docker Overrides & Global Logs
 docker-compose.override.yml
@@ -43,21 +50,31 @@ docker-compose.override.yml
 
 # Test & Coverage Reports
 .pytest_cache/
+.testmondata*
 .coverage
 coverage/
 htmlcov/
+test-results/
+playwright-report/
+k6/reports/*
+!k6/reports/.gitkeep
+
+# Dependencies, bytecode and virtual environments, wherever they appear
+# (backend, frontend, k6, scripts...)
+node_modules/
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.venv*/
+venv/
+.ruff_cache/
+.mypy_cache/
 
 # ==========================================
 # Backend Service (/backend)
 # ==========================================
-# Python Bytecode & Cache
-backend/**/__pycache__/
-backend/**/*.py[cod]
-backend/*$py.class
-
-# Virtual Environments
-backend/venv/
-backend/.venv/
+# Virtual Environments (the unscoped venv/.venv rules above cover the rest)
 backend/env/
 
 # Test & Coverage Reports
@@ -67,13 +84,12 @@ backend/htmlcov/
 
 # Flask Instance
 backend/instance/
+# Private uploads (bug report screenshots) when the backend runs outside Docker.
+backend/data/
 
 # ==========================================
 # Frontend Application (/frontend)
 # ==========================================
-# Dependencies
-frontend/node_modules/
-
 # Next.js Build & Cache Outputs
 frontend/.next/
 frontend/out/
@@ -91,5 +107,31 @@ frontend/yarn-debug.log*
 frontend/yarn-error.log*
 frontend/pnpm-debug.log*
 
-# New
-backend/app/static
+# Map images: callouts and in-game photos are tracked, thumbnails are not.
+backend/app/static/maps/*
+!backend/app/static/maps/callouts/
+backend/app/static/maps/callouts/*
+!backend/app/static/maps/callouts/lemondbd/
+!backend/app/static/maps/photos/
+backend/app/static/uploads/
+backend/app/static/audio/cache/
+backend/app/static/audio/*.mp3
+backend/app/static/audio/*.ogg
+translations/*
+!translations/create_translations.py
+
+scratch/*
+
+response.md
+frontend/AGENTS.md
+frontend/CLAUDE.md
+
+# Playwright test screenshots & reports
+playwright/
+
+legacy
+backend/app/static/**/_thumbs/
+frontend/public/images/_thumbs/
+
+additions/*
+!additions/lucide-icons.md

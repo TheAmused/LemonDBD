@@ -1,69 +1,49 @@
-import {
-  ExcludedPerksResponse,
-  PageStreakRun,
-  RosterEntry,
-} from '../types/pageStreak';
+// frontend/src/services/pageStreakApi.ts
+import type { PageStreakRun, PageStreakStats, PoolSummary, RosterMilestone, RosterResponse } from '../types/pageStreak';
+import type { CompletionsResponse } from '../types/challengeCompletion';
+import { createStreakApiClient } from './streakApiClient';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-const API_BASE = `${BASE_URL}/api/v1/page-streak`;
+const { getJson, postJson } = createStreakApiClient('page-streak');
 
-async function handleResponse<T>(response: Response): Promise<T> {
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
-  }
-  return response.json();
-}
-
-function postJson<T>(path: string, body: unknown): Promise<T> {
-  return fetch(`${API_BASE}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  }).then(handleResponse<T>);
-}
-
-export async function fetchRoster(): Promise<RosterEntry[]> {
-  const data = await handleResponse<{ count: number; data: RosterEntry[] }>(
-    await fetch(`${API_BASE}/roster`)
+export async function fetchRoster(token: string): Promise<RosterResponse> {
+  const data = await getJson<{ count: number; data: RosterResponse['roster']; milestone: RosterMilestone }>(
+    token,
+    '/roster'
   );
-  return data.data;
+  return { roster: data.data, milestone: data.milestone };
 }
 
-export async function fetchExcludedPerks(): Promise<ExcludedPerksResponse> {
-  return handleResponse<ExcludedPerksResponse>(await fetch(`${API_BASE}/excluded-perks`));
+export async function fetchPoolSummary(token: string): Promise<PoolSummary> {
+  return getJson<PoolSummary>(token, '/pool');
 }
 
-export async function saveExcludedPerks(
-  excluded: string[]
-): Promise<{ excluded: string[]; pool_size: number; page_count: number }> {
-  const response = await fetch(`${API_BASE}/excluded-perks`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ excluded }),
-  });
-  return handleResponse(response);
-}
-
-export async function fetchRun(killer: string): Promise<PageStreakRun | null> {
-  const data = await handleResponse<{ run: PageStreakRun | null }>(
-    await fetch(`${API_BASE}/run?killer=${encodeURIComponent(killer)}`)
+export async function fetchRun(token: string, killer: string): Promise<PageStreakRun | null> {
+  const data = await getJson<{ run: PageStreakRun | null }>(
+    token,
+    `/run?killer=${encodeURIComponent(killer)}`
   );
   return data.run;
 }
 
-export async function startRun(killer: string): Promise<PageStreakRun> {
-  const data = await postJson<{ run: PageStreakRun }>('/run/start', { killer });
+export async function startRun(token: string, killer: string): Promise<PageStreakRun> {
+  const data = await postJson<{ run: PageStreakRun }>(token, '/run/start', { killer });
+  return data.run;
+}
+
+/** The player locked in a build: the run keeps its perk pool from now on. */
+export async function lockPages(token: string, killer: string): Promise<PageStreakRun> {
+  const data = await postJson<{ run: PageStreakRun }>(token, '/run/lock', { killer });
   return data.run;
 }
 
 export async function submitResult(
+  token: string,
   killer: string,
   page: number,
   perks: string[],
   result: 'win' | 'loss'
 ): Promise<PageStreakRun> {
-  const data = await postJson<{ run: PageStreakRun }>('/run/result', {
+  const data = await postJson<{ run: PageStreakRun }>(token, '/run/result', {
     killer,
     page,
     perks,
@@ -72,7 +52,20 @@ export async function submitResult(
   return data.run;
 }
 
-export async function resetRun(killer: string): Promise<PageStreakRun> {
-  const data = await postJson<{ run: PageStreakRun }>('/run/reset', { killer });
+export async function abandonRun(token: string, killer: string): Promise<PageStreakRun> {
+  const data = await postJson<{ run: PageStreakRun }>(token, '/run/abandon', { killer });
   return data.run;
+}
+
+export async function abandonAllRuns(token: string): Promise<void> {
+  await postJson<{ success: boolean }>(token, '/run/abandon-all', {});
+}
+
+export async function fetchStats(token: string, killer: string): Promise<PageStreakStats> {
+  const data = await getJson<{ stats: PageStreakStats }>(token, `/stats?killer=${encodeURIComponent(killer)}`);
+  return data.stats;
+}
+
+export async function fetchCompletions(token: string, killer: string): Promise<CompletionsResponse> {
+  return getJson<CompletionsResponse>(token, `/completions?killer=${encodeURIComponent(killer)}`);
 }

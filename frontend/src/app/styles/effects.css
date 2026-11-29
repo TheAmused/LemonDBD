@@ -1,0 +1,387 @@
+/* frontend/src/app/styles/effects.css
+ * Specialized UI and atmospheric treatments. */
+
+/* ---------------------------------------------------------------------------
+ * Specialized UI & Atmospheric Treatments (Tailwind v4 @utility direct)
+ * --------------------------------------------------------------------------- */
+@utility dbd-fog-overlay {
+  background-image: radial-gradient(circle at 50% 50%, transparent 20%, color-mix(in srgb, var(--palette-slate-900) 5%, transparent) 100%);
+  opacity: 1;
+}
+
+.dbd-fog-overlay {
+  background-image: radial-gradient(circle at 50% 50%, transparent 20%, color-mix(in srgb, var(--palette-slate-900) 5%, transparent) 100%);
+  opacity: 1;
+}
+
+.dark .dbd-fog-overlay {
+  background-image: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--palette-red-600) 6%, transparent) 0%, transparent 80%);
+}
+
+@utility dbd-lemon-glow {
+  filter: drop-shadow(0 0 10px var(--accent-red));
+}
+
+@utility dbd-cinematic-vignette {
+  background: none;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease-in-out;
+
+  &:where(.dark, .dark *) {
+    opacity: 1;
+    background: radial-gradient(ellipse at center, transparent 40%, color-mix(in srgb, var(--palette-night-950) 50%, transparent) 70%, color-mix(in srgb, var(--palette-night-975) 90%, transparent) 100%);
+  }
+}
+
+@utility crt-scanlines {
+  background: linear-gradient(transparent 50%, color-mix(in srgb, var(--palette-black) 25%, transparent) 50%);
+  background-size: 100% 4px;
+}
+
+@utility landing-heartbeat-vignette {
+  background: radial-gradient(ellipse 70% 60% at 50% 100%, color-mix(in srgb, var(--palette-red-500) 16%, transparent), transparent 70%);
+}
+
+@utility landing-ember-glow {
+  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--accent-amber) 40%, transparent);
+}
+
+@utility landing-static-fog {
+  background: radial-gradient(ellipse at center, transparent 0%, color-mix(in srgb, var(--palette-night-925) 60%, transparent) 100%);
+}
+
+@utility medal-gold {
+  background: linear-gradient(135deg, var(--palette-amber-300) 0%, var(--palette-gold-300) 50%, var(--palette-amber-500) 100%);
+  color: var(--palette-zinc-950);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--palette-gold-300) 60%, transparent);
+  border: 1px solid var(--palette-amber-200);
+  outline: 2px solid color-mix(in srgb, var(--palette-amber-400) 30%, transparent);
+}
+
+@utility medal-silver {
+  background: linear-gradient(135deg, var(--palette-slate-50) 0%, var(--palette-slate-300) 50%, var(--palette-slate-400) 100%);
+  color: var(--palette-zinc-950);
+  box-shadow: 0 0 15px color-mix(in srgb, var(--palette-slate-200) 50%, transparent);
+  border: 1px solid var(--palette-white);
+  outline: 2px solid color-mix(in srgb, var(--palette-slate-300) 30%, transparent);
+}
+
+@utility medal-bronze {
+  background: linear-gradient(135deg, var(--palette-amber-600) 0%, var(--palette-amber-700) 50%, var(--palette-amber-900) 100%);
+  color: var(--palette-amber-100);
+  box-shadow: 0 0 15px color-mix(in srgb, var(--palette-amber-700) 50%, transparent);
+  border: 1px solid var(--palette-amber-500);
+  outline: 2px solid color-mix(in srgb, var(--palette-amber-600) 30%, transparent);
+}
+
+/* ---------------------------------------------------------------------------
+ * Smash or Pass: Lore Ash & Charred Cinder Card Borders
+ * --------------------------------------------------------------------------- */
+@utility lore-ash-card {
+  position: relative;
+  background-clip: padding-box, border-box;
+  background-origin: padding-box, border-box;
+  border-width: 1.5px;
+  border-style: solid;
+  border-color: transparent;
+  box-shadow:
+    inset 0 0 16px 2px color-mix(in srgb, var(--palette-black) 45%, transparent),
+    0 4px 16px -2px color-mix(in srgb, var(--palette-black) 40%, transparent);
+  transition: transform 300ms ease, box-shadow 300ms ease, border-color 300ms ease;
+
+  &:where(.dark, .dark *) {
+    box-shadow:
+      inset 0 0 20px 3px color-mix(in srgb, var(--palette-black) 75%, transparent),
+      0 4px 20px -2px color-mix(in srgb, var(--palette-black) 70%, transparent);
+  }
+}
+
+.lore-ash-card {
+  position: relative;
+  background-clip: padding-box, border-box;
+  background-origin: padding-box, border-box;
+  border-width: 1.5px;
+  border-style: solid;
+  border-color: transparent;
+  box-shadow:
+    inset 0 0 16px 2px color-mix(in srgb, var(--palette-black) 45%, transparent),
+    0 4px 16px -2px color-mix(in srgb, var(--palette-black) 40%, transparent);
+  transition: transform 300ms ease, box-shadow 300ms ease, border-color 300ms ease;
+}
+
+.dark .lore-ash-card {
+  box-shadow:
+    inset 0 0 20px 3px color-mix(in srgb, var(--palette-black) 75%, transparent),
+    0 4px 20px -2px color-mix(in srgb, var(--palette-black) 70%, transparent);
+}
+
+@utility lore-ash-crimson {
+  background-image:
+    linear-gradient(var(--bg-surface), var(--bg-surface)),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent-red) 80%, var(--palette-zinc-400)) 0%,
+      color-mix(in srgb, var(--accent-red) 30%, var(--palette-zinc-900)) 40%,
+      var(--palette-zinc-800) 65%,
+      color-mix(in srgb, var(--accent-red) 55%, var(--palette-zinc-900)) 100%
+    );
+}
+
+.lore-ash-crimson {
+  background-image:
+    linear-gradient(var(--bg-surface), var(--bg-surface)),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent-red) 80%, var(--palette-zinc-400)) 0%,
+      color-mix(in srgb, var(--accent-red) 30%, var(--palette-zinc-900)) 40%,
+      var(--palette-zinc-800) 65%,
+      color-mix(in srgb, var(--accent-red) 55%, var(--palette-zinc-900)) 100%
+    );
+}
+
+.lore-ash-crimson:hover,
+.group:hover .lore-ash-crimson {
+  box-shadow:
+    inset 0 0 18px 2px color-mix(in srgb, var(--palette-black) 65%, transparent),
+    0 0 16px color-mix(in srgb, var(--accent-red) 35%, transparent);
+}
+
+@utility lore-ash-emerald {
+  background-image:
+    linear-gradient(var(--bg-surface), var(--bg-surface)),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent-green) 80%, var(--palette-zinc-400)) 0%,
+      color-mix(in srgb, var(--accent-green) 30%, var(--palette-zinc-900)) 40%,
+      var(--palette-zinc-800) 65%,
+      color-mix(in srgb, var(--accent-green) 55%, var(--palette-zinc-900)) 100%
+    );
+}
+
+.lore-ash-emerald {
+  background-image:
+    linear-gradient(var(--bg-surface), var(--bg-surface)),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent-green) 80%, var(--palette-zinc-400)) 0%,
+      color-mix(in srgb, var(--accent-green) 30%, var(--palette-zinc-900)) 40%,
+      var(--palette-zinc-800) 65%,
+      color-mix(in srgb, var(--accent-green) 55%, var(--palette-zinc-900)) 100%
+    );
+}
+
+.lore-ash-emerald:hover,
+.group:hover .lore-ash-emerald {
+  box-shadow:
+    inset 0 0 18px 2px color-mix(in srgb, var(--palette-black) 65%, transparent),
+    0 0 16px color-mix(in srgb, var(--accent-green) 35%, transparent);
+}
+
+@utility lore-ash-amber {
+  background-image:
+    linear-gradient(var(--bg-surface), var(--bg-surface)),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent-amber) 80%, var(--palette-zinc-400)) 0%,
+      color-mix(in srgb, var(--accent-amber) 30%, var(--palette-zinc-900)) 40%,
+      var(--palette-zinc-800) 65%,
+      color-mix(in srgb, var(--accent-amber) 55%, var(--palette-zinc-900)) 100%
+    );
+}
+
+.lore-ash-amber {
+  background-image:
+    linear-gradient(var(--bg-surface), var(--bg-surface)),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent-amber) 80%, var(--palette-zinc-400)) 0%,
+      color-mix(in srgb, var(--accent-amber) 30%, var(--palette-zinc-900)) 40%,
+      var(--palette-zinc-800) 65%,
+      color-mix(in srgb, var(--accent-amber) 55%, var(--palette-zinc-900)) 100%
+    );
+}
+
+.lore-ash-amber:hover,
+.group:hover .lore-ash-amber {
+  box-shadow:
+    inset 0 0 18px 2px color-mix(in srgb, var(--palette-black) 65%, transparent),
+    0 0 16px color-mix(in srgb, var(--accent-amber) 35%, transparent);
+}
+
+/* ---------------------------------------------------------------------------
+ * Smash or Pass: Candidate Character Card Edge (a crimson light catching a dark card)
+ * --------------------------------------------------------------------------- */
+@utility card-ash-border {
+  background-clip: padding-box, border-box;
+  background-origin: padding-box, border-box;
+  border-width: 2px;
+  border-style: solid;
+  border-color: transparent;
+  background-image:
+    linear-gradient(var(--bg-primary), var(--bg-primary)),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent-red) 85%, var(--palette-zinc-400)) 0%,
+      color-mix(in srgb, var(--accent-red) 30%, var(--palette-zinc-900)) 38%,
+      var(--palette-zinc-800) 62%,
+      color-mix(in srgb, var(--accent-red) 60%, var(--palette-zinc-900)) 100%
+    );
+  box-shadow:
+    inset 0 0 24px 2px color-mix(in srgb, var(--palette-black) 75%, transparent),
+    0 0 35px color-mix(in srgb, var(--palette-black) 85%, transparent),
+    0 0 18px color-mix(in srgb, var(--accent-red) 14%, transparent);
+}
+
+.card-ash-border {
+  background-clip: padding-box, border-box;
+  background-origin: padding-box, border-box;
+  border-width: 2px;
+  border-style: solid;
+  border-color: transparent;
+  background-image:
+    linear-gradient(var(--bg-primary), var(--bg-primary)),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent-red) 85%, var(--palette-zinc-400)) 0%,
+      color-mix(in srgb, var(--accent-red) 30%, var(--palette-zinc-900)) 38%,
+      var(--palette-zinc-800) 62%,
+      color-mix(in srgb, var(--accent-red) 60%, var(--palette-zinc-900)) 100%
+    );
+  box-shadow:
+    inset 0 0 24px 2px color-mix(in srgb, var(--palette-black) 75%, transparent),
+    0 0 35px color-mix(in srgb, var(--palette-black) 85%, transparent),
+    0 0 18px color-mix(in srgb, var(--accent-red) 14%, transparent);
+}
+
+@utility archetype-plaque {
+  box-shadow:
+    inset 0 0 24px color-mix(in srgb, var(--palette-black) 65%, transparent),
+    0 4px 20px color-mix(in srgb, var(--palette-black) 45%, transparent);
+}
+
+.archetype-plaque {
+  box-shadow:
+    inset 0 0 24px color-mix(in srgb, var(--palette-black) 65%, transparent),
+    0 4px 20px color-mix(in srgb, var(--palette-black) 45%, transparent);
+}
+
+/* ---------------------------------------------------------------------------
+ * Light theme: the ash edges above are a dark-theme look (black glows, near-black borders).
+ * Here they become soft warm edges. The dark theme keeps the rules above untouched.
+ * --------------------------------------------------------------------------- */
+:root:not(.dark) .card-ash-border {
+  background-image:
+    linear-gradient(var(--bg-primary), var(--bg-primary)),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent-red) 55%, var(--border-color)) 0%,
+      var(--border-color) 45%,
+      var(--border-color) 65%,
+      color-mix(in srgb, var(--accent-red) 40%, var(--border-color)) 100%
+    );
+  box-shadow: 0 10px 30px -6px color-mix(in srgb, var(--palette-black) 18%, transparent);
+}
+
+:root:not(.dark) .lore-ash-card {
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--palette-black) 22%, transparent);
+}
+
+:root:not(.dark) .lore-ash-crimson {
+  background-image:
+    linear-gradient(var(--bg-surface), var(--bg-surface)),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent-red) 60%, var(--border-color)) 0%,
+      var(--border-color) 50%,
+      color-mix(in srgb, var(--accent-red) 40%, var(--border-color)) 100%
+    );
+}
+
+:root:not(.dark) .lore-ash-emerald {
+  background-image:
+    linear-gradient(var(--bg-surface), var(--bg-surface)),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent-green) 60%, var(--border-color)) 0%,
+      var(--border-color) 50%,
+      color-mix(in srgb, var(--accent-green) 40%, var(--border-color)) 100%
+    );
+}
+
+:root:not(.dark) .lore-ash-amber {
+  background-image:
+    linear-gradient(var(--bg-surface), var(--bg-surface)),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent-amber) 60%, var(--border-color)) 0%,
+      var(--border-color) 50%,
+      color-mix(in srgb, var(--accent-amber) 40%, var(--border-color)) 100%
+    );
+}
+
+:root:not(.dark) .lore-ash-crimson:hover,
+:root:not(.dark) .group:hover .lore-ash-crimson {
+  box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--accent-red) 40%, transparent);
+}
+
+:root:not(.dark) .lore-ash-emerald:hover,
+:root:not(.dark) .group:hover .lore-ash-emerald {
+  box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--accent-green) 40%, transparent);
+}
+
+:root:not(.dark) .lore-ash-amber:hover,
+:root:not(.dark) .group:hover .lore-ash-amber {
+  box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--accent-amber) 40%, transparent);
+}
+
+.gradient-badge {
+  /* The preset badge gradients end in the page colour and carry white text: a badge keeps the dark ends in every theme. */
+  --color-bg-primary: var(--image-scrim);
+  --color-bg-surface: var(--image-scrim-raised);
+}
+
+/* Only the gradient stops get the dark ends: whatever sits inside the badge keeps the theme's own colours. */
+.gradient-badge > * {
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-surface: var(--bg-surface);
+}
+
+:root:not(.dark) [data-lore-label] {
+  background: transparent;
+}
+
+/* Wide Smash layout: the label sits inside the card instead of straddling its border, so it needs no backdrop. */
+@container hub (min-width: 65rem) {
+  :root:not(.dark) [data-lore-label] {
+    top: 0.25rem;
+    translate: -50% 0;
+  }
+
+  :root:not(.dark) .lore-ash-card {
+    padding-top: 1.5rem;
+  }
+}
+
+/* Streak cards: white line art is inked in the light theme; art drawn dark on white is multiplied into the card. */
+:root:not(.dark) .streak-art {
+  opacity: 0.3;
+  filter: invert(1);
+}
+
+:root:not(.dark) .streak-art-multiply {
+  mix-blend-mode: multiply;
+}
+
+/* A card that is switched off: see-through in the dark theme, full strength in the light one. */
+.card-inactive {
+  opacity: 0.7;
+}
+
+:root:not(.dark) .card-inactive {
+  opacity: 1;
+}
+
+:root:not(.dark) .archetype-plaque {
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--palette-black) 22%, transparent);
+}

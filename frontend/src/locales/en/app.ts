@@ -1,0 +1,21 @@
+// frontend/src/locales/en/app.ts
+export default {
+  title: "LemonDBD",
+  perksVaultPageTitle: "LemonDBD - Dead by Daylight Perks Vault",
+  perkRandomizerPageTitle: "LemonDBD - Perk Randomizer",
+  loadingPerks: "Loading Perks Vault...",
+  resetFilters: "Reset Filters",
+  adminPageTitle: "LemonDBD - Admin Control Center",
+  achievementsPageTitle: "LemonDBD - Achievements",
+  charactersPageTitle: "LemonDBD - Characters & Teachables",
+  resetPasswordPageTitle: "LemonDBD - Reset Password",
+  smashOrPassPageTitle: "LemonDBD - Smash or Pass | Dead by Daylight Romance",
+  streaksPageTitle: "LemonDBD - Challenges",
+  userPageTitle: "LemonDBD - User Profile",
+  homePageTitle: "LemonDBD - Dead by Daylight Companion",
+  siteDescription: 'LemonDBD: Ultimate Dead by Daylight database, perk randomizer, map explorer, and player companion.',
+  loading: "Loading...",
+  notice: "Notice",
+  loadingPerksSub: 'Synchronizing survivor & killer trial perks',
+  siteBannerDismiss: "Dismiss notice",
+} as const;

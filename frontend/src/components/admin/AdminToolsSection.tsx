@@ -1,0 +1,242 @@
+'use client';
+// frontend/src/components/admin/AdminToolsSection.tsx
+//
+// The operator's corner: the live state of every dependency, run-now housekeeping, database backup
+// and restore, and the tests that prove a feature works end to end (OCR, email, Discord).
+import React, { useCallback, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { Download, ExternalLink, LineChart, Mail, MapPin, MessageSquare, Play, ScanText, Trash2, Upload } from 'lucide-react';
+import { Badge, type BadgeTone } from '@/components/common/Badge';
+import { Button, buttonClassName } from '@/components/common/Button';
+import { AdminMaintenanceModeCard } from '@/components/admin/AdminMaintenanceModeCard';
+import { ToolCard, ToolRow } from '@/components/admin/AdminToolParts';
+import { analyticsUrl } from '@/components/admin/adminLinks';
+import { useDictionary, useLocale } from '@/context/DictionaryContext';
+import {
+  fetchSystemChecks,
+  listMaintenanceJobs,
+  runMaintenanceJob,
+  sendTestDiscord,
+  sendTestEmail,
+} from '@/services/adminApi';
+import { getErrorMessage } from '@/utils/api';
+import { formatMessage } from '@/utils/i18nFormat';
+import type { ScraperTab } from '@/components/scraper-config/scraperTargets';
+import { formatDateTime } from '@/utils/format';
+import type { ActionMessage, MaintenanceJob, MaintenanceRun, SystemCheck, SystemCheckState } from '@/types/admin';
+
+const DatabaseBackupModal = dynamic(() => import('@/components/ScraperConfigModal').then((m) => m.ScraperConfigModal), { ssr: false });
+const ScoreboardCheckModal = dynamic(() => import('@/components/common/ScoreboardCheckModal').then((m) => m.ScoreboardCheckModal), { ssr: false });
+const VectorMapTestModal = dynamic(() => import('@/components/admin/VectorMapTestModal').then((m) => m.VectorMapTestModal), { ssr: false });
+
+const CHECK_KEYS = {
+  database: ['systemDatabase', 'systemDatabaseDesc'],
+  cache: ['systemCache', 'systemCacheDesc'],
+  mail: ['systemMail', 'systemMailDesc'],
+  discord: ['systemDiscord', 'systemDiscordDesc'],
+  ocr: ['systemOcr', 'systemOcrDesc'],
+  scheduler: ['systemScheduler', 'systemSchedulerDesc'],
+  email_verification: ['systemEmailVerification', 'systemEmailVerificationDesc'],
+  altcha: ['systemAltcha', 'systemAltchaDesc'],
+  ban_list: ['systemBanList', 'systemBanListDesc'],
+} as const;
+
+const STATE_KEYS = { ok: 'systemStateOk', warn: 'systemStateWarn', off: 'systemStateOff', error: 'systemStateError' } as const;
+const STATE_TONES: Record<SystemCheckState, BadgeTone> = { ok: 'green', warn: 'amber', off: 'neutral', error: 'red' };
+
+const JOB_KEYS = {
+  streak_inactivity: ['maintStreaks', 'maintStreaksDesc'],
+  content_evidence: ['maintEvidence', 'maintEvidenceDesc'],
+  sanction_emails: ['maintSanctionEmails', 'maintSanctionEmailsDesc'],
+  ban_list: ['maintBanList', 'maintBanListDesc'],
+  minigame_sessions: ['maintMinigameSessions', 'maintMinigameSessionsDesc'],
+  bug_report_files: ['maintBugReportFiles', 'maintBugReportFilesDesc'],
+  revoked_sessions: ['maintRevokedSessions', 'maintRevokedSessionsDesc'],
+  catalog_cache: ['maintCache', 'maintCacheDesc'],
+} as const;
+
+interface ToolsProps {
+  refreshKey: number;
+  notify: (message: ActionMessage) => void;
+  /** A purge or restore changed the data every other section shows. */
+  onDataChanged: () => void;
+}
+
+export function AdminToolsSection({ refreshKey, notify, onDataChanged }: ToolsProps) {
+  const dict = useDictionary();
+  const locale = useLocale();
+  const t = dict.admin;
+  const [checks, setChecks] = useState<SystemCheck[] | null>(null);
+  const [jobs, setJobs] = useState<MaintenanceJob[]>([]);
+  const [running, setRunning] = useState<string | null>(null);
+  const [backupTab, setBackupTab] = useState<ScraperTab | null>(null);
+  const [ocrOpen, setOcrOpen] = useState(false);
+  const [vectorMapOpen, setVectorMapOpen] = useState(false);
+
+  const fail = useCallback((err: unknown) => notify({ type: 'error', text: getErrorMessage(err, t.networkError) }), [notify, t.networkError]);
+
+  // The checks load with the section and again on every refresh (the button in the panel's header).
+  useEffect(() => {
+    let cancelled = false;
+    fetchSystemChecks()
+      .then((data) => !cancelled && setChecks(data.checks ?? []))
+      .catch((err: unknown) => !cancelled && fail(err));
+    listMaintenanceJobs()
+      .then((data) => !cancelled && setJobs(data.jobs ?? []))
+      .catch((err: unknown) => !cancelled && fail(err));
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshKey, fail]);
+
+  /** Runs one tool action, labelled `id` while it is in flight, and reports how it went. */
+  const run = async (id: string, action: () => Promise<string>) => {
+    setRunning(id);
+    try {
+      notify({ type: 'success', text: await action() });
+    } catch (err: unknown) {
+      fail(err);
+    } finally {
+      setRunning(null);
+    }
+  };
+
+  const label = <K extends keyof typeof t>(key: K) => t[key];
+  const when = (iso: string) => formatDateTime(iso, locale, { dateStyle: 'medium', timeStyle: 'short' });
+  const lastRunText = (last: MaintenanceRun | null) =>
+    !last?.last_run_at
+      ? t.neverRun
+      : formatMessage(last.last_trigger === 'schedule' ? t.lastRunScheduled : t.lastRunManual, { date: when(last.last_run_at) });
+
+  return (
+    <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+      <AdminMaintenanceModeCard notify={notify} refreshKey={refreshKey} className="xl:col-span-2" />
+
+      <ToolCard id="system" title={t.systemTitle} subtitle={t.systemSubtitle}>
+        {(checks ?? []).map((check) => {
+          const keys = CHECK_KEYS[check.key as keyof typeof CHECK_KEYS];
+          const details = [
+            check.detail === 'switched_off' ? t.systemSwitchedOff : check.detail,
+            check.latency_ms !== undefined ? formatMessage(t.systemLatency, { ms: check.latency_ms }) : null,
+            check.last_run_at ? formatMessage(t.lastRunScheduled, { date: when(check.last_run_at) }) : null,
+          ].filter(Boolean);
+          return (
+            <ToolRow key={check.key} title={keys ? label(keys[0]) : check.key} description={keys ? label(keys[1]) : ''} meta={details.join(', ') || undefined}>
+              <Badge tone={STATE_TONES[check.state]} size="xs">{label(STATE_KEYS[check.state])}</Badge>
+            </ToolRow>
+          );
+        })}
+      </ToolCard>
+
+      <ToolCard id="maintenance" title={t.maintenanceTitle} subtitle={t.maintenanceSubtitle}>
+        {jobs.map(({ key, last_run }) => {
+          const keys = JOB_KEYS[key as keyof typeof JOB_KEYS];
+          const name = keys ? label(keys[0]) : key;
+          return (
+            <ToolRow key={key} title={name} description={keys ? label(keys[1]) : ''} meta={lastRunText(last_run)}>
+              <Button
+                size="sm"
+                loading={running === key}
+                disabled={running !== null}
+                leftIcon={<Play className="icon-sm" aria-hidden="true" />}
+                onClick={() =>
+                  { void run(key, async () => {
+                    const result = await runMaintenanceJob(key);
+                    setJobs((list) => list.map((job) => (job.key === key ? { ...job, last_run: result.last_run } : job)));
+                    return formatMessage(t.maintenanceDone, { name, count: result.affected }, locale);
+                  }); }
+                }
+              >
+                {t.runNow}
+              </Button>
+            </ToolRow>
+          );
+        })}
+      </ToolCard>
+
+      <ToolCard
+        id="database"
+        title={t.databaseTitle}
+        subtitle={t.databaseSubtitle}
+      >
+        <ToolRow title={t.exportJson} description={t.exportBackupDesc}>
+          <Button size="sm" leftIcon={<Download aria-hidden="true" />} onClick={() => setBackupTab('export')}>
+            {t.export}
+          </Button>
+        </ToolRow>
+        <ToolRow title={t.importJson} description={t.importBackupDesc}>
+          <Button size="sm" leftIcon={<Upload aria-hidden="true" />} onClick={() => setBackupTab('import')}>
+            {t.import}
+          </Button>
+        </ToolRow>
+        <ToolRow title={t.purge} description={t.purgeDesc}>
+          <Button size="sm" variant="danger" leftIcon={<Trash2 aria-hidden="true" />} onClick={() => setBackupTab('purge')}>
+            {t.purge}
+          </Button>
+        </ToolRow>
+      </ToolCard>
+
+      <ToolCard id="testing" title={t.testingTitle} subtitle={t.testingSubtitle}>
+        <ToolRow title={t.vectorMapTest} description={t.vectorMapTestDesc}>
+          <Button size="sm" leftIcon={<MapPin aria-hidden="true" />} onClick={() => setVectorMapOpen(true)}>
+            {t.openTest}
+          </Button>
+        </ToolRow>
+        <ToolRow title={t.ocrCheck} description={t.ocrCheckDesc}>
+          <Button size="sm" leftIcon={<ScanText aria-hidden="true" />} onClick={() => setOcrOpen(true)}>
+            {t.openTest}
+          </Button>
+        </ToolRow>
+        <ToolRow title={t.testEmail} description={t.testEmailDesc}>
+          <Button
+            size="sm"
+            loading={running === 'email'}
+            disabled={running !== null}
+            leftIcon={<Mail aria-hidden="true" />}
+            onClick={() => { void run('email', async () => formatMessage(t.testEmailSent, { email: (await sendTestEmail()).sent_to })); }}
+          >
+            {t.sendTest}
+          </Button>
+        </ToolRow>
+        <ToolRow title={t.testDiscord} description={t.testDiscordDesc}>
+          <Button
+            size="sm"
+            loading={running === 'discord'}
+            disabled={running !== null}
+            leftIcon={<MessageSquare aria-hidden="true" />}
+            onClick={() =>
+              { void run('discord', async () => {
+                await sendTestDiscord();
+                return t.testDiscordSent;
+              }); }
+            }
+          >
+            {t.sendTest}
+          </Button>
+        </ToolRow>
+      </ToolCard>
+
+      <ToolCard id="analytics" title={t.analytics} className="xl:col-span-2">
+        <ToolRow title={t.analytics} description={t.analyticsTitle}>
+          <a href={analyticsUrl()} target="_blank" rel="noopener noreferrer" className={buttonClassName('secondary', 'sm')}>
+            <LineChart className="icon-sm" aria-hidden="true" />
+            {t.analytics}
+            <ExternalLink className="icon-xs" aria-hidden="true" />
+          </a>
+        </ToolRow>
+      </ToolCard>
+
+      {backupTab && (
+        <DatabaseBackupModal
+          key={backupTab}
+          isOpen
+          initialTab={backupTab}
+          onClose={() => setBackupTab(null)}
+          onPurgeSuccess={onDataChanged}
+        />
+      )}
+      <ScoreboardCheckModal isOpen={ocrOpen} onClose={() => setOcrOpen(false)} />
+      <VectorMapTestModal isOpen={vectorMapOpen} onClose={() => setVectorMapOpen(false)} />
+    </div>
+  );
+}

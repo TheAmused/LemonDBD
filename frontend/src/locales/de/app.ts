@@ -1,0 +1,21 @@
+// frontend/src/locales/de/app.ts
+export default {
+  title: "LemonDBD",
+  perksVaultPageTitle: "LemonDBD - Dead by Daylight Talente-Tresor",
+  perkRandomizerPageTitle: "LemonDBD - Perk-Zufallsgenerator",
+  loadingPerks: "Lade Talente-Tresor...",
+  resetFilters: "Filter zurücksetzen",
+  adminPageTitle: "LemonDBD - Admin-Kontrollzentrum",
+  achievementsPageTitle: "LemonDBD - Erfolge",
+  charactersPageTitle: "LemonDBD - Charaktere & Lehrtalente",
+  resetPasswordPageTitle: "LemonDBD - Passwort zurücksetzen",
+  smashOrPassPageTitle: "LemonDBD - Smash or Pass | Dead by Daylight Romantik",
+  streaksPageTitle: "LemonDBD - Herausforderungen",
+  userPageTitle: "LemonDBD - Benutzerprofil",
+  homePageTitle: "LemonDBD - Dead by Daylight Begleiter",
+  siteDescription: 'LemonDBD: die ultimative Dead-by-Daylight-Datenbank mit Perk-Zufallsgenerator, Kartenexplorer und Spielerbegleiter.',
+  loading: "Laden...",
+  notice: "Hinweis",
+  loadingPerksSub: 'Überlebenden- und Killer-Perks werden synchronisiert',
+  siteBannerDismiss: "Hinweis schließen",
+} as const;

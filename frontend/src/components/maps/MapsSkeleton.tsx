@@ -1,0 +1,36 @@
+'use client';
+// frontend/src/components/maps/MapsSkeleton.tsx
+
+import React from 'react';
+import { DbdSpinner } from '@/components/common/DbdSpinner';
+import { useDictionary } from "@/context/DictionaryContext";
+
+interface MapsSkeletonProps {
+  className?: string;
+  ariaLabel?: string;
+  count?: number;
+}
+
+/**
+ * Universal DBD Skill Check Framer Motion Loading Spinner for Tactical Maps Explorer (/maps).
+ */
+export const MapsPageSkeleton: React.FC<MapsSkeletonProps> = ({ className = '', ariaLabel }) => {
+  const dict = useDictionary();
+  const loadingLabel = ariaLabel || dict.maps.initializingTacticalMap;
+
+  return (
+    <output
+      aria-label={loadingLabel}
+      aria-busy="true"
+      className={`w-full min-h-115 select-none flex flex-col items-center justify-center p-6 ${className}`}
+    >
+      <DbdSpinner
+        size="responsive"
+        layout="inline"
+        accent="blood"
+        needleSpeed={1.6}
+        label={loadingLabel}
+      />
+    </output>
+  );
+};

@@ -1,75 +1,76 @@
+// frontend/src/components/streaks/page-streak/PerkTile.tsx
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
+import { PerkIcon } from '@/components/ui/PerkIcon';
+import { DIAMOND_CLIP } from '@/components/ui/DiamondSlot';
+import { usePerkDisplayName } from '@/context/DisplayNamesContext';
+import { tip } from '@/components/common/Tooltip';
+import { TileButton } from '@/components/common/TileButton';
 
 interface PerkTileProps {
   name: string;
   selected?: boolean;
   disabled?: boolean;
+  /** Not part of the confirmed build. */
+  faded?: boolean;
   iconSrc?: string;
   onToggle?: (name: string) => void;
 }
 
-const DIAMOND = 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)';
-
+/** One perk as an in-game diamond slot. Its size comes from `--perk-size` set by the grid. */
 export const PerkTile: React.FC<PerkTileProps> = ({
   name,
   selected = false,
   disabled = false,
+  faded = false,
   iconSrc,
   onToggle,
 }) => {
-  const [imgError, setImgError] = useState(false);
-  const showImage = Boolean(iconSrc) && !imgError;
+  const label = usePerkDisplayName()(name);
 
   const content = (
     <>
-      <span
-        className={`grid aspect-square w-full max-w-[88px] place-items-center transition-colors ${
-          selected ? 'bg-orange-400/70' : 'bg-slate-800'
+      <PerkIcon
+        src={iconSrc}
+        alt={label}
+        imageClassName="h-full w-full select-none object-contain"
+        fallbackIcon={<span className="type-strong-2xs text-text-muted">{label}</span>}
+      />
+      <svg
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-150 ${
+          selected ? 'opacity-100' : 'opacity-0'
         }`}
-        style={{ clipPath: DIAMOND }}
       >
-        <span
-          className={`grid h-[82%] w-[82%] place-items-center transition-colors ${
-            selected
-              ? 'bg-gradient-to-br from-amber-900/80 to-slate-950'
-              : 'bg-gradient-to-br from-slate-700 to-slate-900'
-          }`}
-          style={{ clipPath: DIAMOND }}
-        >
-          {showImage && (
-            <img
-              src={iconSrc}
-              alt={name}
-              onError={() => setImgError(true)}
-              className="h-[96%] w-[96%] object-contain drop-shadow"
-            />
-          )}
-        </span>
-      </span>
-      <span className={`text-center text-[10.5px] font-semibold leading-tight ${selected ? 'text-slate-100' : 'text-slate-400'}`}>
-        {name}
-      </span>
+        <polygon points="50,2.5 97.5,50 50,97.5 2.5,50" fill="none" strokeWidth="3" strokeLinejoin="round" className="stroke-accent-red" />
+      </svg>
     </>
   );
 
-  const shell = `flex flex-col items-center gap-2 rounded-xl border p-3 transition-all duration-150 motion-reduce:transition-none motion-reduce:scale-100 ${
-    selected ? 'border-orange-500 bg-orange-500/10 scale-[1.03]' : 'border-slate-800 bg-slate-900/50'
-  }`;
+  const shell = `relative grid aspect-square w-[var(--perk-size)] place-items-center transition-[filter,transform,opacity] duration-150 motion-reduce:transition-none ${
+    selected ? '' : 'hover:brightness-125'
+  } ${faded ? 'opacity-35' : ''}`;
 
   if (disabled || !onToggle) {
-    return <div className={shell}>{content}</div>;
+    return (
+      <div className={shell} style={{ clipPath: DIAMOND_CLIP }}>
+        {content}
+      </div>
+    );
   }
 
   return (
-    <button
-      type="button"
+    <TileButton press={false}
       onClick={() => onToggle(name)}
       aria-pressed={selected}
-      className={`${shell} hover:border-orange-500/50 focus:outline-none focus:ring-2 focus:ring-orange-500`}
+      aria-label={label}
+      {...tip(label, undefined, 'item')}
+      className={`${shell} pointer-events-auto focus-visible:brightness-150`}
+      style={{ clipPath: DIAMOND_CLIP }}
     >
       {content}
-    </button>
+    </TileButton>
   );
 };

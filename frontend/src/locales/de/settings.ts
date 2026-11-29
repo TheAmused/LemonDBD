@@ -1,0 +1,22 @@
+// frontend/src/locales/de/settings.ts
+export default {
+  pageTitle: 'Einstellungen',
+  subtitle: 'Passe globale Website-Funktionen, Klangwelten und visuelle Leistung an.',
+  audio: 'Audio',
+  soundEffects: 'Soundeffekte',
+  soundEffectsDesc: 'Soundeffekte bei Interaktionen und Ereignissen abspielen.',
+  music: 'Musik',
+  musicDesc: 'Hintergrundmusik in Minispielen und Prüfungen abspielen.',
+  animations: 'Interaktive Animationen',
+  animationsDesc: 'Flüssige Bewegung und visuelles Feedback, vor allem bei Smash or Pass.',
+  gifs: 'GIFs',
+  gifsDesc: 'Animierte GIFs abspielen. Ist die Option aus, wird ein Standbild gezeigt.',
+  campfire: 'Lagerfeuer-Partikel',
+  campfireDesc: 'Dichte und Rendering-Leistung der Lagerfeuer-Partikel im Hintergrund steuern.',
+  campfireOn: 'Voll',
+  campfireEco: 'Sparmodus',
+  campfireOff: 'Aus',
+  content: 'Inhalt & Filter',
+  nsfw: 'FSK 18 / NSFW-Inhalte',
+  nsfwDesc: 'Inhalte für Erwachsene, anzügliche Kunst und unzensierte Karten anzeigen.',
+} as const;

@@ -1,0 +1,474 @@
+/* frontend/src/app/styles/tokens.css
+ * Tailwind custom variants and the @theme design tokens. */
+
+/* ---------------------------------------------------------------------------
+ * Tailwind v4 Custom Variant Declarations
+ * --------------------------------------------------------------------------- */
+@custom-variant dark (&:where(.dark, .dark *));
+/* A short viewport (landscape phone): `short:hidden` drops secondary chrome. Use it, never `[@media(max-height:559px)]:`. */
+@custom-variant short (@media (max-height: 559px));
+
+/* ---------------------------------------------------------------------------
+ * Design Tokens & Theme Mapping
+ * --------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------------
+ * Stacking layers above the page. One list, so "what sits on top of what" is decided here and not by
+ * a number typed into a component. Local ordering inside a component (z-0 to z-40) stays plain Tailwind.
+ *   modal        a dialog                 popover   menus and pickers, above every dialog
+ *   modal-top    a dialog opened from one  tooltip   always on top
+ *   system       blocking system dialogs
+ * --------------------------------------------------------------------------- */
+:root {
+  --layer-modal: 60;
+  --layer-modal-top: 70;
+  --layer-system: 100;
+  --layer-popover: 120;
+  --layer-tooltip: 99999;
+}
+@utility z-modal { z-index: var(--layer-modal); }
+@utility z-modal-top { z-index: var(--layer-modal-top); }
+@utility z-system { z-index: var(--layer-system); }
+
+/* ---------------------------------------------------------------------------
+ * Fixed art palette. Canvas effects (wheels, confetti, embers, card bursts) cannot use Tailwind classes
+ * and look the same in every theme, so their colours live here, not in the code. Read them with
+ * paletteColor('red-600') from utils/themeColor.ts; use the --accent-* theme colours for anything that
+ * should follow the theme. Names follow the Tailwind scale; blood-*, void-* and hot-pink are the
+ * wheel's own shades.
+ * --------------------------------------------------------------------------- */
+:root {
+  --palette-purple-500: #a855f7;
+  --palette-white: #ffffff;
+  --palette-black: #000000;
+  --palette-amber-100: #fef3c7;
+  --palette-amber-200: #fde68a;
+  --palette-amber-300: #fcd34d;
+  --palette-amber-400: #fbbf24;
+  --palette-amber-500: #f59e0b;
+  --palette-amber-600: #d97706;
+  --palette-amber-700: #b45309;
+  --palette-amber-900: #78350f;
+  --palette-blood-500: #a3232f;
+  --palette-blood-600: #961f1f;
+  --palette-blood-800: #5c1414;
+  --palette-blood-850: #4a0d0d;
+  --palette-blood-950: #1c0404;
+  --palette-blood-960: #1a0505;
+  --palette-blood-970: #1a0303;
+  --palette-blood-black: #170202;
+  --palette-blue-500: #3b82f6;
+  --palette-cyan-500: #06b6d4;
+  --palette-emerald-400: #34d399;
+  --palette-emerald-500: #10b981;
+  --palette-emerald-900: #064e3b;
+  --palette-emerald-950: #022c22;
+  --palette-gold-300: #ffd166;
+  --palette-gray-950: #030712;
+  --palette-green-500: #22c55e;
+  --palette-green-600: #16a34a;
+  --palette-green-700: #15803d;
+  --palette-hot-pink: #ff2a7a;
+  --palette-neon-abyss: #051b2c;
+  --palette-neon-crimson: #ff0055;
+  --palette-neon-mint: #00ffcc;
+  --palette-neon-pink: #ff007f;
+  --palette-night-900: #0b0f19;
+  --palette-night-925: #070b12;
+  --palette-night-950: #05070c;
+  --palette-night-975: #020306;
+  --palette-orange-50: #fff7ed;
+  --palette-orange-400: #fb923c;
+  --palette-orange-500: #f97316;
+  --palette-orange-600: #ea580c;
+  --palette-red-200: #fecaca;
+  --palette-red-300: #fca5a5;
+  --palette-red-400: #f87171;
+  --palette-red-500: #ef4444;
+  --palette-red-600: #dc2626;
+  --palette-red-700: #b91c1c;
+  --palette-red-800: #991b1b;
+  --palette-red-900: #7f1d1d;
+  --palette-rose-400: #fb7185;
+  --palette-rose-500: #f43f5e;
+  --palette-rose-600: #e11d48;
+  --palette-rose-900: #881337;
+  --palette-rose-950: #4c0519;
+  --palette-sky-400: #38bdf8;
+  --palette-slate-50: #f8fafc;
+  --palette-slate-200: #e2e8f0;
+  --palette-slate-300: #cbd5e1;
+  --palette-slate-400: #94a3b8;
+  --palette-slate-700: #334155;
+  --palette-slate-800: #1e293b;
+  --palette-slate-900: #0f172a;
+  --palette-stone-500: #78716c;
+  --palette-violet-400: #a78bfa;
+  --palette-violet-500: #8b5cf6;
+  --palette-void-700: #1f1924;
+  --palette-void-900: #0f0a12;
+  --palette-void-black: #0a0a0c;
+  --palette-yellow-200: #fef08a;
+  --palette-yellow-300: #fde047;
+  --palette-yellow-400: #facc15;
+  --palette-yellow-500: #eab308;
+  --palette-yellow-600: #ca8a04;
+  --palette-zinc-400: #a1a1aa;
+  --palette-zinc-500: #71717a;
+  --palette-zinc-600: #52525b;
+  --palette-zinc-700: #3f3f46;
+  --palette-zinc-800: #27272a;
+  --palette-zinc-900: #18181b;
+  --palette-zinc-950: #09090b;
+}
+
+@theme {
+  /* Dynamic Theme Variables */
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-sidebar: var(--bg-sidebar);
+  --color-bg-sidebar-hover: var(--bg-sidebar-hover);
+  --color-border-color: var(--border-color);
+  --color-border-subtle: var(--border-subtle);
+  /* Layers that sit on a photo or portrait: one colour per theme, so no component picks a light or dark variant itself. */
+  --color-image-scrim: var(--image-scrim);
+  --color-portrait-veil: var(--portrait-veil);
+  --color-banner-fade: var(--banner-fade);
+  --color-coord-chip: var(--coord-chip-bg);
+  --color-coord-chip-border: var(--coord-chip-border);
+  /* A solid amber fill with its text: golden in the light theme (amber text itself must stay dark enough to read). */
+  --color-amber-fill: var(--amber-fill);
+  --color-amber-fill-hover: var(--amber-fill-hover);
+  --color-on-amber-fill: var(--on-amber-fill);
+
+  --color-accent-red: var(--accent-red);
+  --color-accent-red-hover: var(--accent-red-hover);
+  --color-accent-red-text: var(--accent-red-text);
+  --color-accent-red-on-scrim: var(--accent-red-on-scrim);
+  --color-accent-amber: var(--accent-amber);
+  --color-accent-amber-hover: var(--accent-amber-hover);
+  --color-accent-green: var(--accent-green);
+  --color-accent-green-hover: var(--accent-green-hover);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-purple: var(--accent-purple);
+  --color-accent-cyan: var(--accent-cyan);
+  --color-accent-rose: var(--accent-rose);
+  --color-accent-pink: var(--accent-pink);
+  --color-accent-orange: var(--accent-orange);
+  --color-accent-indigo: var(--accent-indigo);
+  --color-accent-red-deep: #450a0a;
+  --color-accent-rose-deep: #4c0519;
+  --color-accent-purple-deep: #3b0764;
+  --color-accent-amber-deep: #451a03;
+  --color-accent-indigo-deep: #1e1b4b;
+  --color-scrim: #000000;
+  --color-brand-reddit: #ff4500;
+  --color-brand-whatsapp: #25d366;
+  --color-brand-telegram: #229ed9;
+  --color-brand-discord: #5865f2;
+
+  /* Logo and flag artwork: fixed by the brand or the country, the same in every theme. */
+  --color-brand-google-red: #ea4335;
+  --color-brand-google-blue: #4285f4;
+  --color-brand-google-yellow: #fbbc05;
+  --color-brand-google-green: #34a853;
+  --color-flag-white: #ffffff;
+  --color-flag-black: #000000;
+  --color-flag-gb-blue: #00247d;
+  --color-flag-gb-red: #cf142b;
+  --color-flag-pl-red: #dc143c;
+  --color-flag-es-red: #aa151b;
+  --color-flag-es-yellow: #f1bf00;
+  --color-flag-de-red: #dd0000;
+  --color-flag-de-gold: #ffce00;
+  --color-flag-jp-red: #bc002d;
+
+  /* Dusty tan lettering of the tarot card art (same in every theme: the cards are always dark). */
+  --color-tarot-ink: #b39e82;
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-inverted: var(--text-inverted);
+
+  /* Ergonomic Semantic Aliases (Enables bg-surface, text-muted, border-base) */
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-border: var(--border-color);
+
+  /* Tier list ladder colors (see utils/tierLists/constants.ts). Calibrated
+   * per theme so dark ink (--tier-ink) keeps >= 4.5:1 on every one of them. */
+  --color-tier-s: var(--tier-s);
+  --color-tier-a: var(--tier-a);
+  --color-tier-b: var(--tier-b);
+  --color-tier-c: var(--tier-c);
+  --color-tier-d: var(--tier-d);
+  --color-tier-e: var(--tier-e);
+  --color-tier-f: var(--tier-f);
+  --color-tier-neutral: var(--tier-neutral);
+  --color-tier-ink: var(--tier-ink);
+
+  /* First-class animation tokens */
+  --animate-dbd-spin: dbdSpinnerSpin var(--dbd-needle-speed, 1.3s) linear infinite;
+  --animate-dbd-spin-reverse: dbdSpinnerSpinReverse 14s linear infinite;
+  --animate-dbd-pulse: dbdSpinnerPulse 1.6s ease-in-out infinite;
+  --animate-ps-enter: psPageEnter 300ms ease-out both;
+  --animate-ps-reset: psPageReset 450ms ease-out both;
+  --animate-ps-rise: psRise 200ms ease-out both;
+  --animate-ps-pulse: psCompletePulse 800ms ease-in-out 1;
+  --animate-gn-frame: gnLandFrame 520ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  --animate-gn-glow: gnLandGlow 900ms ease-out both;
+  --animate-chaos-pop: chaosBadgePop 380ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  --animate-lock-shake: historyLockShake 380ms ease-in-out;
+
+  /* ONE font system for the whole site. No component picks a font family:
+   *   --font-sans    everything (the Challenges page look); system stack, nothing to download
+   *   --font-mono    real code only (<code>, <pre>, <kbd>, <samp>)
+   */
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+
+  /* Corner radii: ONE scale of four roles, the same on every screen width. Tailwind's stock
+   * scale (rounded-lg, -xl, ...) is switched off, so these are the only radii that exist:
+   *   rounded-chip     6px   badges, tags, checkboxes, small inline boxes
+   *   rounded-control  12px  buttons, inputs, menu items, tabs, tooltips
+   *   rounded-card     16px  cards, panels, popovers, dropdown menus
+   *   rounded-modal    20px  modal and drawer panels
+   *   rounded-full           pills, avatars, switches   (rounded-none stays for square edges)
+   * No rounded-[Npx] in components; scripts/check-global-styles.ts enforces it. */
+  --radius-*: initial;
+  --radius-chip: 0.375rem;
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-modal: 1.25rem;
+  --radius-full: 9999px;
+
+  /* Glows: the one set of coloured halos (game effects, highlights). Sizes sm 12px, md 20px, lg 32px;
+   * soft is md at 35% strength. Use shadow-glow-<colour>-<size> (box) or drop-shadow-glow-<colour>-<size> (icons);
+   * no shadow-[0_0_Npx_...] in components. */
+  --shadow-glow-amber-sm: 0 0 12px var(--accent-amber);
+  --shadow-glow-amber-md: 0 0 20px var(--accent-amber);
+  --shadow-glow-amber-lg: 0 0 32px var(--accent-amber);
+  --shadow-glow-amber-soft: 0 0 20px color-mix(in oklab, var(--accent-amber) 35%, transparent);
+  --shadow-glow-red-sm: 0 0 12px var(--accent-red);
+  --shadow-glow-red-md: 0 0 20px var(--accent-red);
+  --shadow-glow-red-lg: 0 0 32px var(--accent-red);
+  --shadow-glow-red-soft: 0 0 20px color-mix(in oklab, var(--accent-red) 35%, transparent);
+  --shadow-glow-green-sm: 0 0 12px var(--accent-green);
+  --shadow-glow-green-md: 0 0 20px var(--accent-green);
+  --shadow-glow-green-lg: 0 0 32px var(--accent-green);
+  --shadow-glow-green-soft: 0 0 20px color-mix(in oklab, var(--accent-green) 35%, transparent);
+  --shadow-glow-muted-sm: 0 0 12px var(--text-muted);
+  --shadow-glow-muted-md: 0 0 20px var(--text-muted);
+  --shadow-glow-muted-lg: 0 0 32px var(--text-muted);
+
+  /* The same halos for drop-shadow-glow-<colour>-<size>: they follow the shape of an icon or image. */
+  --drop-shadow-glow-amber-sm: 0 0 12px var(--accent-amber);
+  --drop-shadow-glow-amber-md: 0 0 20px var(--accent-amber);
+  --drop-shadow-glow-amber-lg: 0 0 32px var(--accent-amber);
+  --drop-shadow-glow-amber-soft: 0 0 20px color-mix(in oklab, var(--accent-amber) 35%, transparent);
+  --drop-shadow-glow-red-sm: 0 0 12px var(--accent-red);
+  --drop-shadow-glow-red-md: 0 0 20px var(--accent-red);
+  --drop-shadow-glow-red-lg: 0 0 32px var(--accent-red);
+  --drop-shadow-glow-red-soft: 0 0 20px color-mix(in oklab, var(--accent-red) 35%, transparent);
+  --drop-shadow-glow-green-sm: 0 0 12px var(--accent-green);
+  --drop-shadow-glow-green-md: 0 0 20px var(--accent-green);
+  --drop-shadow-glow-green-lg: 0 0 32px var(--accent-green);
+  --drop-shadow-glow-green-soft: 0 0 20px color-mix(in oklab, var(--accent-green) 35%, transparent);
+  --drop-shadow-glow-muted-sm: 0 0 12px var(--text-muted);
+  --drop-shadow-glow-muted-md: 0 0 20px var(--text-muted);
+  --drop-shadow-glow-muted-lg: 0 0 32px var(--text-muted);
+
+  /* Type scale below Tailwind's text-xs, plus em-relative sizes for inline code. */
+  --text-micro: 0.5625rem;
+  --text-tiny: 0.625rem;
+  --text-mini: 0.6875rem;
+  --text-compact: 0.8125rem;
+  --text-relative: 0.9em;
+  --text-relative-sm: 0.85em;
+  /* Wide letter-spacing steps for spaced-out headings. */
+  --tracking-spaced-sm: 0.18em;
+  --tracking-spaced: 0.2em;
+  --tracking-spaced-md: 0.25em;
+  --tracking-spaced-lg: 0.35em;
+  --leading-flat: 0.95;
+  --font-mono: Consolas, "Cascadia Code", "Segoe UI Mono", Menlo, Monaco, "Liberation Mono", ui-monospace, monospace;
+
+
+  /* Named widths. min-w-<name> / max-w-<name> / w-<name> read these (Tailwind's container scale), so no
+   * component types min-w-[12rem]. scripts/check-global-styles.ts rejects arbitrary sizes.
+   *   menu        a dropdown / popover panel
+   *   field-sm    a narrow search or filter box     field   a search / filter box     field-lg  a wide field
+   *   cell        a table cell that truncates       cell-lg  a wider one */
+  --container-menu: 13rem;
+  --container-field-sm: 10rem;
+  --container-field: 12rem;
+  --container-field-lg: 17rem;
+  --container-cell: 18rem;
+  --container-cell-lg: 22rem;
+
+  /* Widths of the Smash hub container, for `@hub-md/hub:` (never `@[640px]/hub:`). Keep in step with the
+   * `@container hub (min-width: ...)` rules in smash-or-pass.css.
+   *   hub-xs 400px   hub-sm 560px   hub-md 640px   hub-lg 880px   hub-xl 1016px   hub-2xl 1040px */
+  --container-hub-xs: 25rem;
+  --container-hub-sm: 35rem;
+  --container-hub-md: 40rem;
+  --container-hub-lg: 55rem;
+  --container-hub-xl: 63.5rem;
+  --container-hub-2xl: 65rem;
+
+  /* Page and workspace widths. max-w-<name> reads these.
+   *   page / page-lg / page-xl   the onboarding wizard and legal pages at 2xl and 3xl
+   *   workspace / workspace-xl   the creators (roster, tier list) on 2K and 4K screens
+   *   profile / profile-xl       the user profile at 2xl and 3xl      roster-modal  the roster picker
+   *   viewport-sm/md/lg          a share of the screen width (80vw / 88vw / 96vw)
+   *   modal-auto                 a shrink-to-content dialog never narrower than a readable column
+   *   toast                      a toast on a phone: the screen minus its gutters
+   *   gutter / bleed             100% minus / plus the page gutter    third-gap / fifth-gap  3 or 5 per row */
+  --container-page: 96rem;
+  --container-page-lg: 110rem;
+  --container-page-xl: 124rem;
+  --container-workspace: 1800px;
+  --container-workspace-xl: 2400px;
+  --container-profile: 1700px;
+  --container-profile-xl: 2000px;
+  --container-roster-modal: 1400px;
+  --container-viewport-sm: 80vw;
+  --container-viewport-md: 88vw;
+  --container-viewport-lg: 96vw;
+  --container-modal-auto: min(18rem, 100%);
+  --container-toast: calc(100vw - 2.5rem);
+  --container-gutter: calc(100% - 1.5rem);
+  --container-bleed: calc(100% + 2.5rem);
+  --container-third-gap: calc((100% - 1rem) / 3);
+  --container-fifth-gap: calc((100% - 2rem) / 5);
+  /* The floating lore rails beside the Smash card: narrower as the screen narrows. */
+  --container-lore-rail: max(5rem, calc(50% - 8rem - 1rem));
+  --container-lore-rail-sm: max(5rem, calc(50% - 10rem - 1rem));
+  --container-lore-rail-md: max(5rem, calc(50% - 13rem - 1rem));
+  --container-lore-rail-lg: max(14rem, calc(50% - 16rem - 1rem));
+  --container-lore-column: clamp(11rem, calc((100cqw - var(--smash-card-w, 26.25rem)) / 2 - 2.5rem), 18.75rem);
+
+  /* Smallest comfortable hit area of a control (w/h/min-w/min-h), by how dense the screen lets it be.
+   *   hit-sm 38px   hit 42px   hit-md 44px   hit-lg 48px   hit-xl 50px   hit-2xl 54px */
+  --spacing-hit-sm: 2.375rem;
+  --spacing-hit: 2.625rem;
+  --spacing-hit-md: 2.75rem;
+  --spacing-hit-lg: 3rem;
+  --spacing-hit-xl: 3.125rem;
+  --spacing-hit-2xl: 3.375rem;
+
+  /* Square sizes of the two spinning wheels: `w-wheel h-wheel sm:w-wheel-sm ...`. */
+  --spacing-wheel: min(62vw, 36dvh);
+  --spacing-wheel-sm: min(285px, 38dvh);
+  --spacing-wheel-md: min(320px, 38dvh);
+  --spacing-wheel-lg: min(350px, 38dvh);
+  --spacing-wheel-xl: min(480px, 46dvh);
+  --spacing-wheel-2xl: min(600px, 52dvh);
+  --spacing-wheel-wide: min(720px, 58dvh);
+  --spacing-wheel-2k: min(900px, 60dvh);
+  --spacing-wheel-4k: min(1100px, 62dvh);
+  --spacing-chaos-wheel: min(300px, calc(100vw - 3.5rem));
+  --spacing-chaos-wheel-sm: 330px;
+  --spacing-chaos-wheel-md: 370px;
+  --spacing-chaos-wheel-xl: min(480px, calc(100vh - 480px));
+  --spacing-chaos-wheel-2xl: min(540px, calc(100vh - 480px));
+
+  /* The thin bar under the active segment of a SegmentedControl: h-indicator. */
+  --spacing-indicator: 2.5px;
+
+  /* A hairline blur: backdrop-blur-hairline. */
+  --blur-hairline: 1px;
+
+  /* The one extra small-screen step between the base layout and `sm`. Use `phone:`, never `min-[400px]:`. */
+  --breakpoint-phone: 25rem;
+  /* Two more steps between `phone` and `sm`. Use `phone-md:` / `phone-lg:`, never `min-[460px]:` / `min-[480px]:`. */
+  --breakpoint-phone-md: 28.75rem;
+  --breakpoint-phone-lg: 30rem;
+
+  /* Named ultra-wide breakpoints (registered in the theme scale, not as
+   * arbitrary min-[Npx] variants) so Tailwind sorts their generated media
+   * queries correctly against the built-in sm/md/lg/xl/2xl ones instead of
+   * emitting them in source-scan order, where a later 2xl block can win
+   * the cascade at viewports that should hit these wider tiers instead. */
+  --breakpoint-wide: 1800px;
+  --breakpoint-wide-2k: 2400px;
+  --breakpoint-wide-4k: 3400px;
+}
+
+
+/* ---------------------------------------------------------------------------
+ * Sizes that have no theme namespace: named so a component never types the number.
+ * --------------------------------------------------------------------------- */
+/* Icon boxes, the one way to size an icon: <Icon className="icon-sm" />. An icon straight inside a
+ * Button or ToggleChip needs no size at all (`.button-icons-*` in base.css). Bigger artwork is not an icon. */
+@utility icon-2xs { width: 0.625rem; height: 0.625rem; }
+@utility icon-xs { width: 0.75rem; height: 0.75rem; }
+@utility icon-sm { width: 0.875rem; height: 0.875rem; }
+@utility icon-md { width: 1rem; height: 1rem; }
+@utility icon-lg { width: 1.25rem; height: 1.25rem; }
+@utility icon-xl { width: 1.5rem; height: 1.5rem; }
+
+/* How faded a switched-off control is. `opacity-disabled` for a control, `opacity-dimmed` for a tile in a list. */
+@utility opacity-disabled { opacity: var(--opacity-disabled); }
+@utility opacity-dimmed { opacity: var(--opacity-dimmed); }
+
+/* Heights of scrolling lists and of skeletons that stand in for a loaded section. */
+@utility max-h-list { max-height: 36rem; }
+@utility max-h-roster { max-height: 34rem; }
+@utility min-h-skeleton-tab { min-height: 22.5rem; }
+@utility min-h-skeleton-page { min-height: 31.25rem; }
+
+/* Two-column layouts with one fixed column. */
+@utility grid-cols-field-suffix { grid-template-columns: minmax(0, 1fr) 7.5rem; }
+@utility grid-cols-label-wide { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); }
+@utility grid-cols-label-control { grid-template-columns: minmax(0, 1fr) minmax(0, 14rem); }
+
+/* Heights tied to the screen: whole-viewport pages, dialogs and panels. */
+@utility min-h-screen-nav { min-height: calc(100dvh - 4rem); }
+@utility min-h-screen-smash { min-height: calc(100dvh - 5rem); }
+@utility min-h-vh-60 { min-height: 60vh; }
+@utility min-h-vh-70 { min-height: 70vh; }
+@utility max-h-vh-40 { max-height: 40vh; }
+@utility max-h-vh-65 { max-height: 65vh; }
+@utility max-h-vh-80 { max-height: 80vh; }
+@utility max-h-vh-85 { max-height: 85vh; }
+@utility max-h-dvh-72 { max-height: 72dvh; }
+@utility max-h-dvh-82 { max-height: 82dvh; }
+@utility max-h-modal-mobile { max-height: 92dvh; }
+@utility max-h-modal { max-height: 90dvh; }
+@utility max-h-modal-tall { max-height: 94dvh; }
+@utility h-modal-tall { height: 94dvh; }
+@utility h-modal-panel { height: 88vh; }
+@utility h-modal-roster { height: 84dvh; }
+/* Two lines of text, for a label that may wrap and must not make its row jump. */
+@utility min-h-two-lines { min-height: 2.4em; }
+
+/* Where the Smash lore sits around the card. */
+@utility top-lore { top: 44%; }
+/* The card above a watermark ends where a three line watermark (centred on top-lore) begins, and never starts above the header's room. */
+@utility lore-slot-upper { top: var(--smash-header); height: calc(44% - 12rem - var(--smash-header)); min-height: max-content; }
+/* The card below a watermark is centred in the lower half of the room under the filter drawer. */
+@utility lore-slot-lower { top: calc(50% + (var(--smash-header) + var(--smash-drawer, 0rem)) / 2 - 0.875rem); bottom: 3rem; }
+@utility inset-diamond-inner { inset: 14.65%; }
+
+/* Auto-fill grids of tiles, wider tiles on wider screens: xs, sm, md, lg, xl. */
+@utility grid-cols-tiles-xs { grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); }
+@utility grid-cols-tiles-sm { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
+@utility grid-cols-tiles-md { grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); }
+@utility grid-cols-tiles-lg { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+@utility grid-cols-tiles-xl { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+@utility grid-cols-fit-perk { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+/* A tier row: the label column grows with the screen. */
+@utility grid-cols-tier-label-xs { grid-template-columns: 3.5rem minmax(0, 1fr); }
+@utility grid-cols-tier-label-sm { grid-template-columns: 4.75rem minmax(0, 1fr); }
+@utility grid-cols-tier-label-md { grid-template-columns: 6.5rem minmax(0, 1fr); }
+@utility grid-cols-tier-label-lg { grid-template-columns: 9rem minmax(0, 1fr); }
+@utility grid-cols-pool-bar { grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem; }
+@utility grid-cols-main-aside { grid-template-columns: minmax(0, 1fr) 25rem; }
+
+/* A number input without the browser's spin buttons. */
+@utility no-spinner {
+  appearance: textfield;
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button { appearance: none; }
+}

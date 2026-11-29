@@ -1,0 +1,60 @@
+# backend/app/services/page_streak/pool.py
+from typing import Any
+
+from app.services.ownership_service import OwnershipService
+from app.services.page_streak.helpers import DEFAULT_PERKS_PER_PAGE
+from app.services.perks import PerkService
+
+
+def get_configured_perks_per_page() -> int:
+    """Read the active perks_per_page value."""
+    return DEFAULT_PERKS_PER_PAGE
+
+
+def fetch_all_killer_perks(perk_service: PerkService) -> list[dict[str, Any]]:
+    """Retrieve all available killer perks via paginated service extraction."""
+    page = 1
+    limit = 200
+    collected: list[dict[str, Any]] = []
+    total = None
+    while True:
+        result = perk_service.get_perks(category="Killer", page=page, limit=limit)
+        data = result.get("data", [])
+        if not data:
+            break
+        collected.extend(data)
+        if total is None:
+            total = result.get("pagination", {}).get("total")
+        if total is not None and len(collected) >= total:
+            break
+        page += 1
+    return collected
+
+
+def get_user_killer_pool(user_id: int, perk_service: PerkService, ownership_service: OwnershipService) -> list[dict[str, Any]]:
+    """Return killer perks unlocked by the specific user."""
+    owned_perks = ownership_service.get_user_perks(user_id, category="Killer")
+    unlocked_names = {p["name"] for p in owned_perks if p["is_unlocked"] and not p.get("is_disabled")}
+    perks = [p for p in fetch_all_killer_perks(perk_service) if p["name"] in unlocked_names]
+    return sorted(perks, key=lambda p: p["name"])
+
+
+def build_user_perk_pages(user_id: int, perk_service: PerkService, ownership_service: OwnershipService) -> list[list[str]]:
+    """Partition the user's unlocked killer perks into sequential page arrays."""
+    pool = get_user_killer_pool(user_id, perk_service, ownership_service)
+    size = get_configured_perks_per_page()
+    names = [p["name"] for p in pool]
+    return [names[i : i + size] for i in range(0, len(names), size)]
+
+
+def get_perk_icon_map(perk_service: PerkService, names: set[str]) -> dict[str, str]:
+    """Name -> icon_local_path for the given killer perks.
+
+    A run's pages are frozen, so what is on them stays on them even after the player locks a perk or a killer.
+    The icons therefore come from the whole catalogue, not from the user's live pool.
+    """
+    return {
+        p["name"]: p["icon_local_path"]
+        for p in fetch_all_killer_perks(perk_service)
+        if p["name"] in names and p.get("icon_local_path")
+    }

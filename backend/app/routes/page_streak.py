@@ -1,101 +1,131 @@
-from flask import Blueprint, current_app, jsonify, request
-from app.services.page_streak_service import PageStreakService
+# backend/app/routes/page_streak.py
+from flask import g, jsonify, request
+from app.core.errors import value_error_status
+from app.core.security import login_required
+from app.core.service_registry import make_service_getter
+from app.core.streak_blueprint import make_streak_blueprint
+from app.services.page_streak import PageStreakService
+from app.utils.responses import api_error
 
-page_streak_bp = Blueprint("page_streak", __name__, url_prefix="/api/v1/page-streak")
-_default_service = None
+get_page_streak_service = make_service_getter("PAGE_STREAK_SERVICE", PageStreakService)
 
-
-def get_page_streak_service() -> PageStreakService:
-    if current_app and current_app.config.get("PAGE_STREAK_SERVICE"):
-        return current_app.config["PAGE_STREAK_SERVICE"]
-    global _default_service
-    if _default_service is None:
-        _default_service = PageStreakService()
-    return _default_service
+page_streak_bp = make_streak_blueprint(
+    name="page_streak",
+    url_prefix="/api/v1/page-streak",
+    get_service=get_page_streak_service,
+    param_name="killer",
+    valid_values=None,
+    invalid_value_hint="required",
+    has_reveal=False,
+    get_run_method="get_run",
+)
 
 
 @page_streak_bp.route("/roster", methods=["GET"])
+@login_required
 def get_roster():
+    """Retrieve the list of eligible characters for page streak runs."""
     service = get_page_streak_service()
-    roster = service.get_roster()
-    return jsonify({"count": len(roster), "data": roster}), 200
+    roster, milestone = service.get_roster_with_milestone(g.current_user.id)
+    return jsonify({"count": len(roster), "data": roster, "milestone": milestone}), 200
 
 
-@page_streak_bp.route("/excluded-perks", methods=["GET"])
-def get_excluded_perks():
+@page_streak_bp.route("/pool", methods=["GET"])
+@login_required
+def get_pool_summary():
+    """Calculate and return the perk page distribution for the user."""
     service = get_page_streak_service()
-    pages = service.build_pages()
+    pages = service.build_pages(g.current_user.id)
     return jsonify({
-        "excluded": service.get_excluded_perks(),
-        "pool": [
-            {"name": p["name"], "character": p.get("character"), "icon_local_path": p.get("icon_local_path")}
-            for p in service.get_pool()
-        ],
         "pool_size": sum(len(page) for page in pages),
         "page_count": len(pages),
         "perks_per_page": service.get_perks_per_page(),
     }), 200
 
 
-@page_streak_bp.route("/excluded-perks", methods=["PUT"])
-def put_excluded_perks():
-    service = get_page_streak_service()
-    payload = request.get_json(silent=True) or {}
-    excluded = payload.get("excluded")
-    if not isinstance(excluded, list):
-        return jsonify({"error": "Body must contain an 'excluded' array"}), 400
-    return jsonify(service.set_excluded_perks(excluded)), 200
+from pydantic import ValidationError
 
-
-@page_streak_bp.route("/run", methods=["GET"])
-def get_run():
-    service = get_page_streak_service()
-    killer = request.args.get("killer")
-    if not killer:
-        return jsonify({"error": "Query parameter 'killer' is required"}), 400
-    return jsonify({"run": service.get_run(killer)}), 200
+from app.schemas.streak import PageStreakResultDTO, StreakRunStartDTO
 
 
 @page_streak_bp.route("/run/start", methods=["POST"])
+@login_required
 def start_run():
-    service = get_page_streak_service()
-    payload = request.get_json(silent=True) or {}
-    killer = payload.get("killer")
-    if not killer:
-        return jsonify({"error": "Field 'killer' is required"}), 400
+    """Start a new Page Streak challenge run."""
     try:
-        run = service.start_run(killer)
+        dto = StreakRunStartDTO.model_validate(request.get_json(silent=True) or {})
+    except ValidationError as err:
+        return api_error("Field 'killer' is required", 400, details=err.errors())
+
+    killer = dto.killer.strip()
+    if not killer:
+        return api_error("Field 'killer' is required", 400)
+
+    service = get_page_streak_service()
+    try:
+        run = service.start_run(g.current_user.id, killer)
     except ValueError as err:
-        return jsonify({"error": str(err)}), 400
+        return api_error(str(err), 400)
+
     return jsonify({"run": run}), 201
 
 
-@page_streak_bp.route("/run/result", methods=["POST"])
-def submit_result():
-    service = get_page_streak_service()
-    payload = request.get_json(silent=True) or {}
-    killer = payload.get("killer")
-    page = payload.get("page")
-    perks = payload.get("perks")
-    result = payload.get("result")
-    if not killer or not isinstance(page, int) or not isinstance(perks, list) or not result:
-        return jsonify({"error": "Fields 'killer', 'page', 'perks' and 'result' are required"}), 400
+@page_streak_bp.route("/run/lock", methods=["POST"])
+@login_required
+def lock_pages():
+    """The player confirmed a build: freeze the run's perk pool."""
     try:
-        run = service.submit_result(killer, page, perks, result)
-    except ValueError as err:
-        return jsonify({"error": str(err)}), 400
-    return jsonify({"run": run}), 200
+        dto = StreakRunStartDTO.model_validate(request.get_json(silent=True) or {})
+    except ValidationError as err:
+        return api_error("Field 'killer' is required", 400, details=err.errors())
 
-
-@page_streak_bp.route("/run/reset", methods=["POST"])
-def reset_run():
-    service = get_page_streak_service()
-    payload = request.get_json(silent=True) or {}
-    killer = payload.get("killer")
+    killer = dto.killer.strip()
     if not killer:
-        return jsonify({"error": "Field 'killer' is required"}), 400
+        return api_error("Field 'killer' is required", 400)
+
     try:
-        run = service.reset_run(killer)
+        run = get_page_streak_service().lock_pages(g.current_user.id, killer)
     except ValueError as err:
-        return jsonify({"error": str(err)}), 400
+        return api_error(str(err), value_error_status(err))
+
     return jsonify({"run": run}), 200
+
+
+@page_streak_bp.route("/run/result", methods=["POST"])
+@login_required
+def submit_result():
+    """Record match outcome (win/loss) and update current streak state."""
+    try:
+        dto = PageStreakResultDTO.model_validate(request.get_json(silent=True) or {})
+    except ValidationError as err:
+        return api_error(
+            "Fields 'killer', 'page' (int), 'perks' (list), and 'result' ('win' or 'loss') are required.",
+            400,
+            details=err.errors(),
+        )
+
+    killer = dto.killer.strip()
+    if not killer:
+        return api_error("Field 'killer' is required", 400)
+
+    service = get_page_streak_service()
+    try:
+        run = service.submit_result(g.current_user.id, killer, dto.page, dto.perks, dto.result)
+    except ValueError as err:
+        return api_error(str(err), 400)
+
+    return jsonify({"run": run}), 200
+
+
+@page_streak_bp.route("/run/abandon-all", methods=["POST"])
+@login_required
+def abandon_all_runs():
+    """Abandon every Page Streak run in play. Stats, match history and completions stay."""
+    service = get_page_streak_service()
+    try:
+        service.abandon_all(g.current_user.id)
+    except ValueError as err:
+        return api_error(str(err), 400)
+
+    return jsonify({"success": True}), 200
+

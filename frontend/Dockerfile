@@ -1,13 +1,19 @@
+# frontend/Dockerfile
 # Stage 1: Base Alpine Setup
-FROM node:22-alpine AS base
-
-# Stage 2: Dependencies Installation
-FROM base AS deps
+# Node LTS on a fixed Alpine release: `node:alpine` followed whatever "current" Node was.
+FROM node:24-alpine3.24 AS base
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-COPY package.json package-lock.json* ./
-RUN npm ci || npm install
+# Stage 2: Dependencies Installation (Includes devDependencies needed for build)
+FROM base AS deps
+WORKDIR /app
+
+# The lockfile is required and must match package.json: `npm install` as a fallback would
+# silently resolve new versions instead of failing the build.
+COPY package.json package-lock.json ./
+RUN npm ci --include=dev
 
 # Stage 3: Next.js Production Build
 FROM base AS builder
@@ -15,13 +21,17 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-ARG NEXT_PUBLIC_API_URL=http://localhost:5000
+ARG NEXT_PUBLIC_API_URL=https://localhost
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+ARG NEXT_PUBLIC_UMAMI_URL=""
+ENV NEXT_PUBLIC_UMAMI_URL=${NEXT_PUBLIC_UMAMI_URL}
+ARG NEXT_PUBLIC_SITE_URL=""
+ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
 ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN npm run build
 
-# Stage 4: Standalone Production Runner
+# Stage 4: Standalone Production Runner (Zero devDependencies footprint)
 FROM base AS runner
 WORKDIR /app
 

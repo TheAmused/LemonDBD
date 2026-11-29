@@ -1,0 +1,22 @@
+// frontend/src/locales/en/settings.ts
+export default {
+  pageTitle: 'Settings',
+  subtitle: 'Fine-tune global site features, trial soundscapes, and visual performance.',
+  audio: 'Audio',
+  soundEffects: 'Sound Effects',
+  soundEffectsDesc: 'Play sound effects during interactions and events.',
+  music: 'Music',
+  musicDesc: 'Play background music across minigames and trials.',
+  animations: 'Interactive Animations',
+  animationsDesc: 'Smooth motion and visual feedback, mostly on Smash or Pass.',
+  gifs: 'GIFs',
+  gifsDesc: 'Play animated GIFs. Off shows a still image instead.',
+  campfire: 'Campfire Particles',
+  campfireDesc: 'Control background campfire particle density and rendering performance.',
+  campfireOn: 'Full',
+  campfireEco: 'Eco',
+  campfireOff: 'Off',
+  content: 'Content & Filters',
+  nsfw: 'NSFW / 18+ Content',
+  nsfwDesc: 'Display mature content, suggestive art, and uncensored cards.',
+} as const;

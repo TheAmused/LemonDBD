@@ -1,43 +1,118 @@
-import { BookOpen, History, Shuffle, type LucideIcon } from 'lucide-react';
+// frontend/src/components/streaks/panels.ts
+import type { Dictionary } from '@/locales/types';
+import { publicImageThumb } from '@/utils/publicThumb';
+import { idPleaseCardImage } from './id-please/idPleaseAssets';
 
 export interface StreakPanelDef {
   id: string;
   title: string;
-  description: string;
-  icon: LucideIcon;
-  /** Tailwind text color class for the icon and title accent. */
-  accent: string;
-  /** Tailwind border color class for the card. */
-  accentBorder: string;
   comingSoon?: boolean;
+  /** Themed artwork shown as a background watermark on the card. */
+  image?: string;
+  /** Who came up with the challenge; shown under the title. */
+  creator?: string;
 }
 
-export const KILLER_STREAK_PANELS: StreakPanelDef[] = [
-  {
-    id: 'page-streak',
-    title: 'Page streak',
-    description:
-      'Win a round using perks from page 1, then move to page 2, and keep going through all 12 perk pages.',
-    icon: BookOpen,
-    accent: 'text-orange-400',
-    accentBorder: 'border-orange-500/20',
-  },
-  {
-    id: 'history-streak',
-    title: 'History streak',
-    description: 'A run built around the killer roster in release order.',
-    icon: History,
-    accent: 'text-slate-400',
-    accentBorder: 'border-slate-700/60',
-    comingSoon: true,
-  },
-  {
-    id: 'chaos-streak',
-    title: 'Chaos streak',
-    description: 'A run where every match randomises your loadout.',
-    icon: Shuffle,
-    accent: 'text-slate-400',
-    accentBorder: 'border-slate-700/60',
-    comingSoon: true,
-  },
-];
+/**
+ * Returns localized killer streak panel definitions using the provided dictionary.
+ */
+export function getKillerStreakPanels(dict: Dictionary): StreakPanelDef[] {
+  const t = dict.streaks;
+  return [
+    {
+      id: 'gauntlet-streak',
+      title: t.gauntletStreakTitle,
+      image: publicImageThumb('/images/streaks/gauntlet-streak.webp'),
+      creator: 'Zerbs',
+    },
+    {
+      id: 'page-streak',
+      title: t.pageStreakPanelTitle,
+      image: publicImageThumb('/images/streaks/page-streak.webp'),
+      creator: 'LemonDBD',
+    },
+    {
+      id: 'history-streak',
+      title: t.historyStreakPanelTitle,
+      image: publicImageThumb('/images/streaks/history-streak.webp'),
+      creator: 'LemonDBD',
+    },
+    {
+      id: 'chaos-streak',
+      title: t.chaosStreakPanelTitle,
+      image: publicImageThumb('/images/streaks/chaos-streak.webp'),
+      creator: 'Otzdarva',
+    },
+    {
+      id: 'id-please',
+      title: t.idPleaseTitle,
+      image: publicImageThumb(idPleaseCardImage('killer')),
+      creator: 'LemonDBD',
+    },
+    {
+      id: 'nice-guy-streak',
+      title: t.niceGuyStreakTitle,
+      comingSoon: true,
+      image: publicImageThumb('/images/streaks/nice-guy-streak.webp'),
+      creator: 'Otzdarva',
+    },
+    {
+      id: 'blood-money-streak',
+      title: t.bloodMoneyStreakTitle,
+      comingSoon: true,
+      image: publicImageThumb('/images/streaks/blood-money-streak.webp'),
+      creator: 'SpookyLoopz',
+    },
+  ];
+}
+
+/**
+ * Returns localized survivor streak panel definitions using the provided dictionary.
+ */
+export function getSurvivorStreakPanels(dict: Dictionary): StreakPanelDef[] {
+  const t = dict.streaks;
+  return [
+    {
+      id: 'gauntlet-streak',
+      title: t.gauntletStreakTitle,
+      image: publicImageThumb('/images/streaks/gauntlet-streak.webp'),
+      creator: 'Zerbs',
+    },
+    {
+      id: 'id-please',
+      title: t.idPleaseTitle,
+      image: publicImageThumb(idPleaseCardImage('survivor')),
+      creator: 'LemonDBD',
+    },
+    {
+      id: 'copycat-streak',
+      title: t.copycatStreakTitle,
+      comingSoon: true,
+      image: publicImageThumb('/images/streaks/copycat-streak.webp'),
+      creator: 'KnightLight',
+    },
+  ];
+}
+
+/**
+ * Returns localized challenge streak panel definitions using the provided dictionary.
+ */
+export function getChallengeStreakPanels(dict: Dictionary): StreakPanelDef[] {
+  const t = dict.streaks;
+  return [
+    {
+      id: 'id-please',
+      title: t.idPleaseTitle,
+      image: publicImageThumb(idPleaseCardImage('challenge')),
+      creator: 'LemonDBD',
+    },
+    {
+      id: 'copycat-streak',
+      title: t.copycatStreakTitle,
+      comingSoon: true,
+      image: publicImageThumb('/images/streaks/copycat-streak.webp'),
+      creator: 'KnightLight',
+    },
+  ];
+}
+

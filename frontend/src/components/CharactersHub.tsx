@@ -1,558 +1,252 @@
 'use client';
+// frontend/src/components/CharactersHub.tsx
 
-import React, { useEffect, useState } from 'react';
-import { Shield, Skull, Search, X, Sparkles, Package, User, Flame, Info, ChevronRight } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { useRouter, useParams, useSearchParams } from 'next/navigation';
+import { SearchX } from 'lucide-react';
+import { ownershipKey } from '@/utils/characterUtils';
+import { useAuth } from '@/context/AuthContext';
+import { PerksTogglePopup } from '@/components/characters/PerksTogglePopup';
+import { CharactersGridSkeleton } from '@/components/character-detail/CharactersSkeleton';
+import { useCachedData } from '@/hooks/useCachedData';
+import { fetchJson } from '@/services/dataCache';
+import { EmptyState } from '@/components/common/EmptyState';
+import { ConfirmModal } from '@/components/common/ConfirmModal';
+import { CharacterCard } from '@/components/characters/hub/CharacterCard';
+import { CharactersToolbar } from '@/components/characters/hub/CharactersToolbar';
+import { OwnershipSaveBar } from '@/components/characters/hub/OwnershipSaveBar';
+import { SavedChangesToast } from '@/components/characters/hub/SavedChangesToast';
+import { VerificationNotice } from '@/components/characters/hub/VerificationNotice';
+import { useCharacterOwnership } from '@/components/characters/hub/useCharacterOwnership';
+import type { CharacterItem, PerkItem, AddonItem, EquipmentItem } from '@/components/character-detail/types';
+import type { RoleCategory } from '@/types/perks';
+import { getBackendBaseUrl, normalizeSearchText } from '@/utils/perkUtils';
+import { useDictionary } from '@/context/DictionaryContext';
+import { useOnValueChange } from '@/hooks/useOnValueChange';
 
-export interface Character {
-  name: string;
-  real_name: string;
-  category: string;
-  wiki_slug?: string;
-  short_name?: string;
-  avatar_url?: string;
-  avatar_local_path?: string;
-}
-
-export interface Perk {
-  name: string;
-  character: string;
-  character_real_name?: string;
-  character_avatar_path?: string;
-  category: string;
-  description: string;
-  icon_url: string;
-  icon_local_path: string;
-}
-
-export interface Addon {
-  name: string;
-  associated_target?: string;
-  category?: string;
-  description?: string;
-  icon_url?: string;
-  icon_local_path?: string;
-  rarity?: string;
-}
-
-export interface Item {
-  name: string;
-  category: string;
-  role?: string;
-  description?: string;
-  icon_url?: string;
-  icon_local_path?: string;
-  rarity?: string;
-}
+const AuthModal = dynamic(() => import('@/components/AuthModal').then((m) => m.AuthModal), { ssr: false });
+const DisabledReasonModal = dynamic(
+  () => import('@/components/DisabledReasonModal').then((m) => m.DisabledReasonModal),
+  { ssr: false }
+);
 
 export interface CharacterDetailData {
-  character: Character;
-  perks: Perk[];
-  addons: Addon[];
-  items?: Item[];
+  character: CharacterItem;
+  perks: PerkItem[];
+  addons: AddonItem[];
+  items?: EquipmentItem[];
 }
 
-interface CharactersHubProps {
-  dict?: any;
+/** The tab a `role` (or `tab`) URL parameter names, if any. */
+function tabForParam(param: string): RoleCategory | null {
+  const lower = param.toLowerCase();
+  if (lower === 'killer' || lower === 'killers') return 'Killer';
+  if (lower === 'survivor' || lower === 'survivors') return 'Survivor';
+  return null;
 }
 
-export const CharactersHub: React.FC<CharactersHubProps> = ({ dict }) => {
-  const [characters, setCharacters] = useState<Character[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [activeTab, setActiveTab] = useState<'all' | 'Survivor' | 'Killer'>('all');
+export const CharactersHub: React.FC = () => {
+  const dict = useDictionary();
+  const router = useRouter();
+  const params = useParams();
+  const searchParams = useSearchParams();
+  const locale = (params?.locale as string) || 'en';
+  const { user } = useAuth();
+
+  const roleParam = searchParams?.get('role') || searchParams?.get('tab') || '';
+  const [activeTab, setActiveTab] = useState<RoleCategory>(() => tabForParam(roleParam) ?? 'Survivor');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // Modal / Drawer state
-  const [selectedCharacter, setSelectedCharacter] = useState<Character | null>(null);
-  const [detailLoading, setDetailLoading] = useState<boolean>(false);
-  const [detailData, setDetailData] = useState<CharacterDetailData | null>(null);
-
-  const backendBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-
-  useEffect(() => {
-    async function fetchCharacters() {
-      setLoading(true);
-      try {
-        const res = await fetch(`${backendBase}/api/v1/characters`);
-        if (res.ok) {
-          const data = await res.json();
-          setCharacters(data.data || []);
-        }
-      } catch (err) {
-        console.error('Failed to fetch characters:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchCharacters();
-  }, [backendBase]);
-
-  const handleOpenDetail = async (char: Character) => {
-    setSelectedCharacter(char);
-    setDetailLoading(true);
-    setDetailData(null);
-
-    try {
-      const res = await fetch(`${backendBase}/api/v1/characters/${encodeURIComponent(char.name)}/detail`);
-      if (res.ok) {
-        const json = await res.json();
-        setDetailData(json.data);
-      }
-    } catch (err) {
-      console.error('Failed to fetch character detail:', err);
-    } finally {
-      setDetailLoading(false);
-    }
-  };
-
-  const handleCloseModal = () => {
-    setSelectedCharacter(null);
-    setDetailData(null);
-  };
-
-  // Close modal on Escape key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && selectedCharacter) {
-        handleCloseModal();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedCharacter]);
-
-  const getAvatarUrl = (char: Character) => {
-    let rawPath = char.avatar_local_path;
-    if (!rawPath && char.name) {
-      const subDir = char.category?.toLowerCase() === 'survivor' ? 'survivors' : 'killers';
-      const sanitized = char.name
-        .toLowerCase()
-        .trim()
-        .replace(/[\s\-/]+/g, '_')
-        .replace(/[^a-z0-9_]/g, '')
-        .replace(/_+/g, '_')
-        .replace(/^_+|_+$/g, '');
-      rawPath = `avatars/${subDir}/${sanitized}.png`;
-    }
-    if (!rawPath) return char.avatar_url || '';
-    const cleanPath = rawPath.replace(/^\/?(static\/)?/, '');
-    return `${backendBase}/static/${cleanPath}`;
-  };
-
-  const getAssetUrl = (path?: string, url?: string) => {
-    if (path) {
-      const cleanPath = path.replace(/^\/?(static\/)?/, '');
-      return `${backendBase}/static/${cleanPath}`;
-    }
-    return url || '';
-  };
-
-  const filteredCharacters = characters.filter((c) => {
-    const matchesTab =
-      activeTab === 'all' ? true : c.category?.toLowerCase() === activeTab.toLowerCase();
-    const query = searchQuery.toLowerCase().trim();
-    const matchesSearch =
-      !query ||
-      c.name.toLowerCase().includes(query) ||
-      (c.real_name && c.real_name.toLowerCase().includes(query));
-    return matchesTab && matchesSearch;
+  // A role in the URL (a link, the back button) picks the tab.
+  useOnValueChange(roleParam, (param) => {
+    const tab = tabForParam(param);
+    if (tab) setActiveTab(tab);
   });
+
+  const handleTabChange = (tab: RoleCategory) => {
+    setActiveTab(tab);
+    router.replace(`/${locale}/characters?role=${tab}`, { scroll: false });
+  };
+
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const [authModalIntent, setAuthModalIntent] = useState<'login' | 'verify'>('login');
+  const [verificationNoticeOpen, setVerificationNoticeOpen] = useState<boolean>(false);
+  const [disabledModalCharacter, setDisabledModalCharacter] = useState<CharacterItem | null>(null);
+
+  const ownership = useCharacterOwnership({
+    locale,
+    onLoginRequired: () => {
+      setAuthModalIntent('login');
+      setIsAuthModalOpen(true);
+    },
+    onVerificationRequired: () => setVerificationNoticeOpen(true),
+  });
+  const {
+    ownershipMode, ownershipLoading, ownershipSaving, ownershipSaveError, ownershipLoadError,
+    discardConfirmOpen, keepEditing, handleCancelOwnershipMode, savedToastOpen, dismissSavedToast,
+    characterOwnershipDraft, allPerks, perkUnlockDraft, perksPopupCharacter, setPerksPopupCharacter,
+    handleToggleOwnershipMode, handleToggleCharacterOwned, handleTogglePerkUnlocked,
+    handleSaveOwnership, getCharacterPerkStats,
+  } = ownership;
+
+  const backendBase = getBackendBaseUrl();
+
+  const charactersKey = `${backendBase}/api/v1/characters?lang=${locale}`;
+  const { data: charactersResponse, loading: charactersLoading } = useCachedData<{
+    data?: CharacterItem[];
+  }>(charactersKey, () => fetchJson<{ data?: CharacterItem[] }>(charactersKey));
+
+  const characters = useMemo(() => charactersResponse?.data ?? [], [charactersResponse]);
+  const loading = charactersLoading;
+
+  const filteredCharacters = useMemo(() => {
+    // Accents folded on both sides: "wiesniak" finds "Wieśniak", "elodie" finds "Élodie".
+    const query = normalizeSearchText(searchQuery);
+    return characters.filter((c) => {
+      const matchesTab =
+        c.category?.toLowerCase() === activeTab.toLowerCase();
+      const matchesSearch =
+        !query ||
+        normalizeSearchText(c.name).includes(query) ||
+        (c.real_name && normalizeSearchText(c.real_name).includes(query));
+      return matchesTab && matchesSearch;
+    });
+  }, [characters, activeTab, searchQuery]);
 
   const survivorCount = characters.filter((c) => c.category === 'Survivor').length;
   const killerCount = characters.filter((c) => c.category === 'Killer').length;
 
-  const getRarityBadgeColor = (rarity?: string) => {
-    const r = (rarity || '').toLowerCase();
-    if (r.includes('ultra') || r.includes('iridescent'))
-      return 'bg-pink-500/20 text-pink-400 border-pink-500/30';
-    if (r.includes('very rare') || r.includes('purple'))
-      return 'bg-purple-500/20 text-purple-400 border-purple-500/30';
-    if (r.includes('rare') || r.includes('green'))
-      return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
-    if (r.includes('uncommon') || r.includes('yellow'))
-      return 'bg-amber-500/20 text-amber-400 border-amber-500/30';
-    return 'bg-slate-500/20 text-slate-400 border-slate-500/30';
-  };
-
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900 to-red-950/40 p-6 sm:p-8 shadow-2xl">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-600/20 text-red-400 border border-red-500/30">
-                <Flame className="h-4 w-4" />
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-100 font-mono tracking-tight">
-                Characters Hub
-              </h1>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-xl">
-              Explore Dead by Daylight Survivors & Killers. View character details, unique teachable perks, power add-ons, and equipment.
-            </p>
-          </div>
+    <div className={`space-y-6 ${ownershipMode ? 'pb-20' : ''}`}>
+      <CharactersToolbar
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        survivorCount={survivorCount}
+        killerCount={killerCount}
+        ownershipMode={ownershipMode}
+        ownershipLoading={ownershipLoading}
+        ownershipSaving={ownershipSaving}
+        onToggleOwnershipMode={() => { void handleToggleOwnershipMode(); }}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+      />
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold">
-              <Shield className="h-4 w-4" />
-              <span>{survivorCount} Survivors</span>
-            </div>
-            <div className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-bold">
-              <Skull className="h-4 w-4" />
-              <span>{killerCount} Killers</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      {ownershipLoadError && (
+        <p role="alert" className="text-center type-body text-accent-red">
+          {ownershipLoadError}
+        </p>
+      )}
 
-      {/* Navigation & Search Filter Controls */}
-      <div className="flex flex-col sm:flex-row gap-4 justify-between items-center">
-        {/* Role Tabs */}
-        <div className="flex items-center p-1 bg-slate-900/90 border border-slate-800 rounded-2xl w-full sm:w-auto">
-          <button
-            onClick={() => setActiveTab('all')}
-            className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeTab === 'all'
-                ? 'bg-red-600 text-white shadow-md shadow-red-900/30'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            All ({characters.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('Survivor')}
-            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeTab === 'Survivor'
-                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-900/30'
-                : 'text-slate-400 hover:text-emerald-400'
-            }`}
-          >
-            <Shield className="h-3.5 w-3.5" />
-            Survivors ({survivorCount})
-          </button>
-          <button
-            onClick={() => setActiveTab('Killer')}
-            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeTab === 'Killer'
-                ? 'bg-rose-600 text-white shadow-md shadow-rose-900/30'
-                : 'text-slate-400 hover:text-rose-400'
-            }`}
-          >
-            <Skull className="h-3.5 w-3.5" />
-            Killers ({killerCount})
-          </button>
-        </div>
-
-        {/* Search Input */}
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search by name..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-2xl border border-slate-800 bg-slate-900 text-xs font-semibold text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500/50 transition-all"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Grid of Characters */}
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
-          {[...Array(12)].map((_, i) => (
-            <div
-              key={i}
-              className="h-64 animate-pulse rounded-2xl bg-slate-900/60 border border-slate-800"
-            />
-          ))}
+        <div className="w-full py-12 flex items-center justify-center">
+          <CharactersGridSkeleton />
         </div>
       ) : filteredCharacters.length === 0 ? (
-        <div className="my-12 rounded-3xl border border-dashed border-slate-800 p-12 text-center">
-          <User className="mx-auto h-12 w-12 text-slate-600 mb-3" />
-          <h3 className="text-lg font-bold text-slate-300">No Characters Found</h3>
-          <p className="mt-1 text-xs text-slate-500">
-            No characters match your current filter or search query.
-          </p>
-        </div>
+        <EmptyState
+          variant="dashed"
+          icon={SearchX}
+          className="my-8 sm:my-12 rounded-card border border-dashed border-border-color p-8 sm:p-12 text-center bg-bg-surface backdrop-blur-sm shadow-sm"
+          iconClassName="mx-auto h-12 w-12 text-text-muted mb-3"
+          headingClassName="text-lg font-bold text-text-primary"
+          subtitleClassName="mt-1 text-xs text-text-secondary max-w-sm mx-auto"
+          title={dict.characterDetail.noCharactersFound}
+          subtitle={
+            dict.characterDetail.hubNoMatchingCharacters
+          }
+          action={
+            searchQuery
+              ? {
+                  label: dict.app.resetFilters,
+                  onClick: () => setSearchQuery(''),
+                }
+              : undefined
+          }
+        />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
+        <section
+          aria-label={dict.characterDetail.characterOverview}
+          className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-4 md:gap-6"
+        >
           {filteredCharacters.map((char, idx) => {
-            const isSurvivor = char.category?.toLowerCase() === 'survivor';
+            const isOwned = char.id
+              ? characterOwnershipDraft[ownershipKey(char.id, char.category)] ?? true
+              : true;
+            const perkStats = ownershipMode
+              ? getCharacterPerkStats(char.id, char.category)
+              : { total: 0, unlocked: 0 };
+
             return (
-              <div
+              <CharacterCard
                 key={`${char.name}-${idx}`}
-                onClick={() => handleOpenDetail(char)}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80 hover:bg-slate-850 hover:border-red-500/50 hover:shadow-xl hover:shadow-red-950/20 transition-all duration-300 cursor-pointer"
-              >
-                {/* Role Badge */}
-                <div className="absolute top-2 right-2 z-10">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold border backdrop-blur-md ${
-                      isSurvivor
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-                        : 'bg-rose-500/20 text-rose-300 border-rose-500/30'
-                    }`}
-                  >
-                    {isSurvivor ? <Shield className="h-3 w-3" /> : <Skull className="h-3 w-3" />}
-                    {char.category}
-                  </span>
-                </div>
-
-                {/* Avatar Portrait Image */}
-                <div className="relative aspect-[3/4] w-full overflow-hidden bg-slate-950">
-                  <img
-                    src={getAvatarUrl(char)}
-                    alt={char.name}
-                    className="h-full w-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src =
-                        'https://static.wikia.nocookie.net/deadbydaylight_gamepedia_en/images/5/53/IconHelpLoading_players.png/revision/latest';
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
-                </div>
-
-                {/* Card Footer Info */}
-                <div className="p-3.5 space-y-1">
-                  <h3 className="font-extrabold text-sm text-slate-100 group-hover:text-red-400 transition-colors line-clamp-1">
-                    {char.name}
-                  </h3>
-                  {char.real_name && char.real_name !== char.name && (
-                    <p className="text-[11px] font-medium text-slate-400 line-clamp-1">
-                      {char.real_name}
-                    </p>
-                  )}
-                </div>
-              </div>
+                char={char}
+                locale={locale}
+                backendBase={backendBase}
+                ownershipMode={ownershipMode}
+                isOwned={isOwned}
+                perkStats={perkStats}
+                onToggleOwned={handleToggleCharacterOwned}
+                onOpenPerks={setPerksPopupCharacter}
+                onOpenDisabled={setDisabledModalCharacter}
+              />
             );
           })}
-        </div>
+        </section>
       )}
 
-      {/* Interactive Detail Drawer / Modal */}
-      {selectedCharacter && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-          {/* Backdrop */}
-          <div
-            onClick={handleCloseModal}
-            className="fixed inset-0 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200"
-          />
+      <PerksTogglePopup
+        character={perksPopupCharacter}
+        perks={allPerks}
+        isPerkUnlocked={(perkId) => perkUnlockDraft[perkId] ?? true}
+        onTogglePerk={handleTogglePerkUnlocked}
+        onClose={() => setPerksPopupCharacter(null)}
+        backendBase={backendBase}
+        perksLabel={dict.filters.perks}
+      />
 
-          {/* Modal Content */}
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative z-10 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-slate-800 bg-slate-900 shadow-2xl shadow-slate-950 animate-in zoom-in-95 duration-200"
-          >
-            {/* Header / Hero */}
-            <div className="relative border-b border-slate-800 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 p-6 sm:p-8">
-              <button
-                onClick={handleCloseModal}
-                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-colors"
-              >
-                <X className="h-5 w-5" />
-              </button>
-
-              <div className="flex flex-col sm:flex-row items-center gap-6">
-                <div className="relative h-32 w-32 shrink-0 overflow-hidden rounded-2xl border-2 border-red-500/30 bg-slate-950 shadow-xl">
-                  <img
-                    src={getAvatarUrl(selectedCharacter)}
-                    alt={selectedCharacter.name}
-                    className="h-full w-full object-cover object-top"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src =
-                        'https://static.wikia.nocookie.net/deadbydaylight_gamepedia_en/images/5/53/IconHelpLoading_players.png/revision/latest';
-                    }}
-                  />
-                </div>
-
-                <div className="space-y-2 text-center sm:text-left">
-                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold border ${
-                        selectedCharacter.category?.toLowerCase() === 'survivor'
-                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-                          : 'bg-rose-500/20 text-rose-300 border-rose-500/30'
-                      }`}
-                    >
-                      {selectedCharacter.category?.toLowerCase() === 'survivor' ? (
-                        <Shield className="h-3.5 w-3.5" />
-                      ) : (
-                        <Skull className="h-3.5 w-3.5" />
-                      )}
-                      {selectedCharacter.category}
-                    </span>
-                  </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-black text-slate-100 font-mono tracking-tight">
-                    {selectedCharacter.name}
-                  </h2>
-
-                  {selectedCharacter.real_name && (
-                    <p className="text-sm font-semibold text-slate-400">
-                      Real Name: <span className="text-slate-200">{selectedCharacter.real_name}</span>
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Modal Body */}
-            <div className="p-6 sm:p-8 space-y-8">
-              {detailLoading ? (
-                <div className="py-12 text-center space-y-3">
-                  <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-slate-700 border-t-red-500" />
-                  <p className="text-xs text-slate-400 font-medium">Loading character details...</p>
-                </div>
-              ) : (
-                <>
-                  {/* Teachable Perks Section */}
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
-                      <Sparkles className="h-5 w-5 text-amber-400" />
-                      <h3 className="text-lg font-bold text-slate-100 font-mono">
-                        Teachable Perks ({detailData?.perks?.length || 0})
-                      </h3>
-                    </div>
-
-                    {!detailData?.perks || detailData.perks.length === 0 ? (
-                      <p className="text-xs text-slate-500 italic">No teachable perks associated with this character.</p>
-                    ) : (
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        {detailData.perks.map((perk, i) => (
-                          <div
-                            key={`${perk.name}-${i}`}
-                            className="flex flex-col p-4 rounded-2xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 transition-all space-y-3"
-                          >
-                            <div className="flex items-center gap-3">
-                              <div className="h-12 w-12 shrink-0 rounded-xl bg-slate-900 border border-slate-800 p-1 flex items-center justify-center">
-                                <img
-                                  src={getAssetUrl(perk.icon_local_path, perk.icon_url)}
-                                  alt={perk.name}
-                                  className="h-full w-full object-contain"
-                                />
-                              </div>
-                              <div>
-                                <h4 className="font-extrabold text-sm text-slate-100 leading-tight">
-                                  {perk.name}
-                                </h4>
-                                <span className="inline-block text-[10px] font-bold text-red-400 mt-0.5">
-                                  {perk.category} Perk
-                                </span>
-                              </div>
-                            </div>
-
-                            <p className="text-xs text-slate-300 leading-relaxed line-clamp-4">
-                              {perk.description}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Associated Add-ons & Equipment Section */}
-                  <div className="space-y-4 pt-4">
-                    <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
-                      <Package className="h-5 w-5 text-teal-400" />
-                      <h3 className="text-lg font-bold text-slate-100 font-mono">
-                        Associated Add-ons & Equipment ({(detailData?.addons?.length || 0) + (detailData?.items?.length || 0)})
-                      </h3>
-                    </div>
-
-                    {(!detailData?.addons || detailData.addons.length === 0) &&
-                    (!detailData?.items || detailData.items.length === 0) ? (
-                      <p className="text-xs text-slate-500 italic">
-                        No specific add-ons or equipment associated with this character in database.
-                      </p>
-                    ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-h-72 overflow-y-auto pr-1">
-                        {/* Render Addons */}
-                        {detailData?.addons?.map((addon, i) => (
-                          <div
-                            key={`addon-${addon.name}-${i}`}
-                            className="flex items-start gap-3 p-3 rounded-2xl border border-slate-800 bg-slate-950/60"
-                          >
-                            <div className="h-10 w-10 shrink-0 rounded-xl bg-slate-900 border border-slate-800 p-1 flex items-center justify-center">
-                              <img
-                                src={getAssetUrl(addon.icon_local_path, addon.icon_url)}
-                                alt={addon.name}
-                                className="h-full w-full object-contain"
-                              />
-                            </div>
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-2">
-                                <h4 className="font-bold text-xs text-slate-200">{addon.name}</h4>
-                                {addon.rarity && (
-                                  <span
-                                    className={`rounded px-1.5 py-0.2 text-[9px] font-bold border ${getRarityBadgeColor(
-                                      addon.rarity
-                                    )}`}
-                                  >
-                                    {addon.rarity}
-                                  </span>
-                                )}
-                              </div>
-                              {addon.description && (
-                                <p className="text-[11px] text-slate-400 line-clamp-2">
-                                  {addon.description}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-
-                        {/* Render Items */}
-                        {detailData?.items?.map((item, i) => (
-                          <div
-                            key={`item-${item.name}-${i}`}
-                            className="flex items-start gap-3 p-3 rounded-2xl border border-slate-800 bg-slate-950/60"
-                          >
-                            <div className="h-10 w-10 shrink-0 rounded-xl bg-slate-900 border border-slate-800 p-1 flex items-center justify-center">
-                              <img
-                                src={getAssetUrl(item.icon_local_path, item.icon_url)}
-                                alt={item.name}
-                                className="h-full w-full object-contain"
-                              />
-                            </div>
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-2">
-                                <h4 className="font-bold text-xs text-slate-200">{item.name}</h4>
-                                {item.rarity && (
-                                  <span
-                                    className={`rounded px-1.5 py-0.2 text-[9px] font-bold border ${getRarityBadgeColor(
-                                      item.rarity
-                                    )}`}
-                                  >
-                                    {item.rarity}
-                                  </span>
-                                )}
-                              </div>
-                              {item.description && (
-                                <p className="text-[11px] text-slate-400 line-clamp-2">
-                                  {item.description}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
+      {ownershipMode && (
+        <OwnershipSaveBar
+          ownershipSaveError={ownershipSaveError}
+          ownershipSaving={ownershipSaving}
+          onSave={() => { void handleSaveOwnership(); }}
+        />
       )}
+
+      <SavedChangesToast open={savedToastOpen} onDismiss={dismissSavedToast} />
+
+      <ConfirmModal
+        open={discardConfirmOpen}
+        title={dict.characterDetail.discardOwnershipTitle}
+        message={dict.characterDetail.discardOwnershipMessage}
+        confirmLabel={dict.characterDetail.discardOwnershipConfirm}
+        alternativeLabel={dict.characterDetail.keepEditingOwnership}
+        onConfirm={handleCancelOwnershipMode}
+        onCancel={keepEditing}
+      />
+
+      {verificationNoticeOpen && user && (
+        <VerificationNotice
+          onVerify={() => {
+            setVerificationNoticeOpen(false);
+            setAuthModalIntent('verify');
+            setIsAuthModalOpen(true);
+          }}
+          onDismiss={() => setVerificationNoticeOpen(false)}
+        />
+      )}
+
+      <DisabledReasonModal
+        isOpen={disabledModalCharacter !== null}
+        onClose={() => setDisabledModalCharacter(null)}
+        label={disabledModalCharacter?.name ?? ''}
+        reason={disabledModalCharacter?.disabled_reason}
+      />
+
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        verifyEmailFor={authModalIntent === 'verify' ? user?.email : undefined}
+      />
     </div>
   );
 };

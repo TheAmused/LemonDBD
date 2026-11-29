@@ -1,0 +1,52 @@
+'use client';
+// frontend/src/components/smash-or-pass/hub/DeckFinished.tsx
+import React from 'react';
+import { RotateCcw } from 'lucide-react';
+import { Button } from '@/components/common/Button';
+import { EmptyState } from '@/components/common/EmptyState';
+import { useDictionary } from '@/context/DictionaryContext';
+
+interface DeckFinishedProps {
+  sessionSmashes: number;
+  sessionPasses: number;
+  onOpenPersona: () => void;
+  onReset: () => void;
+}
+
+/** What the arena shows once every candidate has been voted on. */
+export function DeckFinished({ sessionSmashes, sessionPasses, onOpenPersona, onReset }: DeckFinishedProps) {
+  const dict = useDictionary();
+  return (
+    <EmptyState
+      variant="solid"
+      title={dict.smashOrPass.empty.title}
+      subtitle={dict.smashOrPass.empty.subtitle}
+      headingClassName="text-xl font-black text-text-primary"
+      subtitleClassName="text-xs text-text-muted"
+      className="max-w-md w-full rounded-card border border-accent-red/30 bg-bg-surface p-8 text-center space-y-5 shadow-xl dark:shadow-2xl backdrop-blur-md pointer-events-auto"
+    >
+      {/* Session Stats Summary */}
+      <div className="grid grid-cols-2 divide-x divide-border-color py-2">
+        <div>
+          <span className="type-label-sm text-accent-red">{dict.smashOrPass.smash}</span>
+          <p className="text-2xl font-black text-text-primary">{sessionSmashes}</p>
+        </div>
+        <div>
+          <span className="type-label-sm text-text-muted">{dict.smashOrPass.pass}</span>
+          <p className="text-2xl font-black text-text-primary">{sessionPasses}</p>
+        </div>
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-3 pt-2">
+        <Button variant="primary" size="md" onClick={onOpenPersona} className="flex-1">
+          <span>{dict.smashOrPass.hud.archetype}</span>
+        </Button>
+
+        <Button variant="secondary" size="md" onClick={onReset} className="flex-1">
+          <RotateCcw className="text-text-muted" />
+          <span>{dict.smashOrPass.empty.resetAction}</span>
+        </Button>
+      </div>
+    </EmptyState>
+  );
+}

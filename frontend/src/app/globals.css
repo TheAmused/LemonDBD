@@ -1,95 +1,17 @@
+/* frontend/src/app/globals.css
+ * Entry stylesheet: Tailwind, then the partials in ./styles in cascade order
+ * (Tailwind inlines the @imports, so the result is one stylesheet). Add new rules to the
+ * partial they belong to; accessibility.css stays last so its overrides always win.
+ */
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    --bg-primary: #f8fafc;
-    --bg-surface: #ffffff;
-    --border-color: #e2e8f0;
-    --accent-red: #dc2626;
-  }
-
-  .dark {
-    --bg-primary: #030712;
-    --bg-surface: #0b0f19;
-    --border-color: #1f293d;
-    --accent-red: #ef4444;
-  }
-
-  body {
-    background-color: var(--bg-primary);
-    @apply text-slate-900 dark:text-slate-100 antialiased selection:bg-red-600 selection:text-white min-h-screen flex flex-col font-sans transition-colors duration-300;
-  }
-}
-
-/* Custom Dead by Daylight Aesthetic Effects */
-@keyframes fogMove {
-  0% {
-    background-position: 0% 0%;
-  }
-  50% {
-    background-position: 100% 100%;
-  }
-  100% {
-    background-position: 0% 0%;
-  }
-}
-
-.dbd-fog-overlay {
-  background: radial-gradient(circle at 50% 50%, rgba(220, 38, 38, 0.05) 0%, transparent 80%);
-  animation: fogMove 20s ease infinite;
-}
-
-/* Scrollbar Customization */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 dark:bg-slate-800 rounded-full hover:bg-red-600 transition-colors;
-}
-
-/* High-contrast perk stat highlights */
-strong {
-  @apply font-bold text-amber-600 dark:text-amber-400;
-}
-
-/* ---- Page streak animations ---- */
-@keyframes psPageEnter {
-  from { opacity: 0; transform: translateX(24px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes psPageReset {
-  0%   { opacity: 1; transform: scale(1); filter: grayscale(0); }
-  45%  { opacity: .35; transform: scale(.97); filter: grayscale(1); }
-  100% { opacity: 1; transform: scale(1); filter: grayscale(0); }
-}
-
-@keyframes psRise {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes psCompletePulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
-  50%      { box-shadow: 0 0 0 6px rgba(52, 211, 153, .18); }
-}
-
-.ps-page-enter { animation: psPageEnter 400ms ease-out both; }
-.ps-page-reset { animation: psPageReset 600ms ease-in-out both; }
-.ps-rise { animation: psRise 200ms ease-out both; }
-.ps-complete-pulse { animation: psCompletePulse 800ms ease-in-out 1; }
-
-@media (prefers-reduced-motion: reduce) {
-  .ps-page-enter,
-  .ps-page-reset,
-  .ps-rise,
-  .ps-complete-pulse {
-    animation: none;
-  }
-}
+@import "./styles/tokens.css";
+@import "./styles/type-roles.css";
+@import "./styles/base.css";
+@import "./styles/layout.css";
+@import "./styles/animations.css";
+@import "./styles/effects.css";
+@import "./styles/datepicker.css";
+@import "./styles/celebrations.css";
+@import "./styles/smash-or-pass.css";
+@import "./styles/accessibility.css";

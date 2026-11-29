@@ -1,0 +1,98 @@
+'use client';
+// frontend/src/components/streaks/StreakAttemptGroups.tsx
+
+import React, { useState } from 'react';
+import { StreakMatchRow } from './StreakMatchRow';
+import { useDictionary } from '@/context/DictionaryContext';
+import { Collapsible } from '@/components/common/Collapsible';
+import { DisclosureButton } from '@/components/common/DisclosureButton';
+
+export interface StreakMatchLogBase {
+  id: number;
+  run_id: number;
+  /** The attempt the match belongs to; matches are filed under it. */
+  attempt: number;
+  result: 'win' | 'loss';
+  triggered_by: 'player' | 'inactivity';
+  timestamp?: string;
+}
+
+export interface AttemptGroup<TLog extends StreakMatchLogBase> {
+  key: string;
+  attempt: number;
+  logs: TLog[];
+  wins: number;
+  losses: number;
+}
+
+/** Files the matches (newest first) under their attempt, newest group first. One run's attempt numbers are its own, so the run is part of the key. */
+export function groupByAttempt<TLog extends StreakMatchLogBase>(logs: TLog[]): AttemptGroup<TLog>[] {
+  const groups = new Map<string, AttemptGroup<TLog>>();
+  for (const log of logs) {
+    const key = `${log.run_id}-${log.attempt}`;
+    const group = groups.get(key) ?? { key, attempt: log.attempt, logs: [], wins: 0, losses: 0 };
+    group.logs.push(log);
+    if (log.result === 'win') group.wins += 1;
+    else group.losses += 1;
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
+interface StreakAttemptGroupsProps<TLog extends StreakMatchLogBase> {
+  groups: AttemptGroup<TLog>[];
+  /** The group that starts open; every other one starts closed. */
+  openByDefault?: string;
+  renderLabel: (log: TLog) => React.ReactNode;
+  renderMeta: (log: TLog) => React.ReactNode;
+  /** Extra text after "Attempt N" in a group's header, from the group's newest match. */
+  renderGroupLabel?: (log: TLog) => React.ReactNode;
+}
+
+/** Collapsible attempts, each with the matches played in it. */
+export function StreakAttemptGroups<TLog extends StreakMatchLogBase>({
+  groups,
+  openByDefault,
+  renderLabel,
+  renderMeta,
+  renderGroupLabel,
+}: StreakAttemptGroupsProps<TLog>) {
+  const dict = useDictionary();
+  // What the player toggled by hand; groups they have not touched follow `openByDefault`.
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+
+  return (
+    <div className="space-y-3">
+      {groups.map((group) => {
+        const open = toggled[group.key] ?? group.key === openByDefault;
+        return (
+          <section key={group.key}>
+            <DisclosureButton
+              open={open}
+              chevron="start"
+              onClick={() => setToggled((current) => ({ ...current, [group.key]: !open }))}
+              className="w-full px-1 py-1.5 hover:text-accent-red"
+            >
+              <span className="type-label-sm flex-1 text-text-secondary">
+                {dict.streaks.attemptLabel} {group.attempt}
+                {renderGroupLabel && <> {dict.streaks.middotSeparator} {renderGroupLabel(group.logs[0])}</>}
+              </span>
+              <span className="type-strong text-accent-green">{group.wins}{dict.streaks.winsShort}</span>
+              <span className="text-xs text-text-muted" aria-hidden="true">/</span>
+              <span className="type-strong text-accent-red">{group.losses}{dict.streaks.lossesShort}</span>
+            </DisclosureButton>
+            {/* grid-template-rows animates 0fr -> 1fr, which height:auto cannot do */}
+            <Collapsible
+              open={open}
+              contentClassName="space-y-2.5 pt-2"
+            >
+              {group.logs.map((log) => (
+                <StreakMatchRow key={log.id} log={log} renderLabel={renderLabel} renderMeta={renderMeta} />
+              ))}
+            </Collapsible>
+          </section>
+        );
+      })}
+    </div>
+  );
+}

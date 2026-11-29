@@ -1,0 +1,192 @@
+// frontend/src/components/user/VaultMasteryDials.tsx
+'use client';
+
+import React from 'react';
+import { useDictionary } from "@/context/DictionaryContext";
+
+interface MetricItem {
+  owned: number;
+  total: number;
+  percentage: number;
+}
+
+interface OwnershipData {
+  survivors?: MetricItem;
+  killers?: MetricItem;
+  perks?: {
+    unlocked: number;
+    total: number;
+    percentage: number;
+  };
+}
+
+interface VaultMasteryDialsProps {
+  ownership?: OwnershipData | null;
+  compact?: boolean;
+  hideTitle?: boolean;
+  className?: string;
+}
+
+interface DialProps {
+  title: string;
+  count: number;
+  total: number;
+  percentage: number;
+  strokeClass: string;
+  compact?: boolean;
+}
+
+const RadialDial: React.FC<DialProps> = ({
+  title,
+  count,
+  total,
+  percentage,
+  strokeClass,
+  compact = false,
+}) => {
+  const radius = compact ? 34 : 40;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (Math.min(100, Math.max(0, percentage)) / 100) * circumference;
+  const viewBoxSize = compact ? 88 : 100;
+  const center = viewBoxSize / 2;
+
+  return (
+    <div
+      className={`relative flex flex-col items-center justify-between border border-border-color bg-bg-surface backdrop-blur-md shadow-sm transition-all hover:border-accent-amber/40 group min-w-0 ${
+        compact
+          ? 'aspect-square rounded-card p-2 sm:p-2.5 w-full'
+          : 'aspect-square w-full max-w-36 sm:w-36 sm:h-36 xl:w-36 xl:h-36 2xl:max-w-44 2xl:w-44 2xl:h-44 rounded-card p-2 sm:p-3 lg:p-3.5 2xl:p-4 mx-auto'
+      }`}
+    >
+      {/* Radial Gauge SVG */}
+      <div className="relative flex items-center justify-center my-auto">
+        <svg
+          className={`${
+            compact
+              ? 'w-16 h-16 sm:w-20 sm:h-20'
+              : 'w-16 h-16 phone:w-18 phone:h-18 sm:w-22 sm:h-22 xl:w-22 xl:h-22 2xl:w-26 2xl:h-26'
+          } -rotate-90 transform`}
+          viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
+        >
+          {/* Background circle track */}
+          <circle
+            cx={center}
+            cy={center}
+            r={radius}
+            stroke="var(--bg-elevated)"
+            strokeWidth={compact ? '6' : '7'}
+            fill="transparent"
+          />
+          {/* Progress circle */}
+          <circle
+            cx={center}
+            cy={center}
+            r={radius}
+            strokeWidth={compact ? '6' : '7'}
+            strokeDasharray={circumference}
+            strokeDashoffset={strokeDashoffset}
+            strokeLinecap="round"
+            fill="transparent"
+            className={`transition-all duration-1000 ease-out ${strokeClass}`}
+          />
+        </svg>
+
+        {/* Center content */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <div
+            className={`${
+              compact
+                ? 'text-xs sm:text-base'
+                : 'text-xs phone:text-sm sm:text-lg xl:text-lg 2xl:text-2xl'
+            } font-black tracking-tight text-text-primary`}
+          >
+            {percentage}%
+          </div>
+          <div
+            className={`${
+              compact ? 'text-micro sm:text-tiny' : 'text-micro phone:text-tiny sm:text-xs 2xl:text-sm'
+            } font-bold text-text-secondary`}
+          >
+            {count}/{total}
+          </div>
+        </div>
+      </div>
+
+      {/* Title below */}
+      <div className="flex items-center justify-center shrink-0 mt-auto max-w-full">
+        <span
+          className={`${
+            compact ? 'text-micro sm:text-tiny' : 'text-micro phone:text-tiny sm:text-xs 2xl:text-sm'
+          } font-black uppercase tracking-wider text-text-primary truncate`}
+        >
+          {title}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+export const VaultMasteryDials: React.FC<VaultMasteryDialsProps> = ({ ownership, compact = false, hideTitle = false, className = '' }) => {
+  const dict = useDictionary();
+  const survOwned = ownership?.survivors?.owned ?? 0;
+  const survTotal = ownership?.survivors?.total ?? 54;
+  const survPercent =
+    ownership?.survivors?.percentage ??
+    (survTotal > 0 ? Math.round((survOwned / survTotal) * 100) : 0);
+
+  const killerOwned = ownership?.killers?.owned ?? 0;
+  const killerTotal = ownership?.killers?.total ?? 44;
+  const killerPercent =
+    ownership?.killers?.percentage ??
+    (killerTotal > 0 ? Math.round((killerOwned / killerTotal) * 100) : 0);
+
+  const perkUnlocked = ownership?.perks?.unlocked ?? 0;
+  const perkTotal = ownership?.perks?.total ?? 321;
+  const perkPercent =
+    ownership?.perks?.percentage ??
+    (perkTotal > 0 ? Math.round((perkUnlocked / perkTotal) * 100) : 0);
+
+  return (
+    <div className={`space-y-3 ${className}`}>
+      {!hideTitle && (
+        <div className="flex items-center justify-center text-center">
+          <h2 className="text-xs sm:text-sm font-black uppercase tracking-widest text-text-primary flex items-center justify-center gap-2">
+            <span>{dict.user.vaultMastery}</span>
+          </h2>
+        </div>
+      )}
+
+      <div className="grid grid-cols-3 gap-2.5 sm:flex sm:items-center sm:justify-center sm:gap-4 w-full">
+        {/* Survivors Dial */}
+        <RadialDial
+          title={dict.stats.survivors}
+          count={survOwned}
+          total={survTotal}
+          percentage={survPercent}
+          strokeClass="stroke-accent-green"
+          compact={compact}
+        />
+
+        {/* Killers Dial */}
+        <RadialDial
+          title={dict.stats.killers}
+          count={killerOwned}
+          total={killerTotal}
+          percentage={killerPercent}
+          strokeClass="stroke-accent-red"
+          compact={compact}
+        />
+
+        {/* Perks Dial */}
+        <RadialDial
+          title={dict.sidebar.perks}
+          count={perkUnlocked}
+          total={perkTotal}
+          percentage={perkPercent}
+          strokeClass="stroke-accent-amber"
+          compact={compact}
+        />
+      </div>
+    </div>
+  );
+};

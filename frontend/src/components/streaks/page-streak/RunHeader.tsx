@@ -1,58 +1,68 @@
 'use client';
+// frontend/src/components/streaks/page-streak/RunHeader.tsx
 
-import React, { useState } from 'react';
-import { Skull } from 'lucide-react';
-import { PageStreakRun } from '@/types/pageStreak';
+
+import React from 'react';
+import Link from 'next/link';
+import { Flame } from 'lucide-react';
+import type { PageStreakRun } from '@/types/pageStreak';
+import { FreezeBadge } from '../FreezeBadge';
+import { StreakStatTiles } from '../StreakStatTiles';
+import { ChallengeHeaderLayout, StandardHeaderActions } from '../ChallengePanel';
+
+
+import { useDictionary } from "@/context/DictionaryContext";
+import { ChevronIcon, TrophyIcon } from '@/components/icons/DbdIcons';
+import { buttonClassName } from '@/components/common/Button';
+import { tip } from '@/components/common/Tooltip';
 
 interface RunHeaderProps {
   run: PageStreakRun;
-  avatarSrc?: string;
+  /** The killer picker this run came from. */
+  backHref: string;
+  onOpenAbandon: () => void;
+  onOpenRules: () => void;
+  onOpenStats: () => void;
+  onOpenHistory: () => void;
 }
 
-export const RunHeader: React.FC<RunHeaderProps> = ({ run, avatarSrc }) => {
-  const [imgError, setImgError] = useState(false);
+export const RunHeader: React.FC<RunHeaderProps> = ({ run, backHref, onOpenAbandon, onOpenRules, onOpenStats, onOpenHistory }) => {
+  const dict = useDictionary();
   const cleared = run.status === 'completed' ? run.page_count : run.current_page - 1;
-  const pct = run.page_count > 0 ? Math.round((cleared / run.page_count) * 100) : 0;
 
   return (
-    <div>
-      <div className="flex items-center gap-4">
-        <div className="flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
-          {avatarSrc && !imgError ? (
-            <img
-              src={avatarSrc}
-              alt={run.killer}
-              onError={() => setImgError(true)}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <Skull className="h-7 w-7 text-slate-600" />
-          )}
-        </div>
-        <div className="min-w-0">
-          <h2 className="text-lg font-extrabold tracking-wide text-slate-100">{run.killer}</h2>
-          <div className="mt-1 flex flex-wrap gap-4 font-mono text-[11px] text-slate-500">
-            <span>attempt <b className="text-slate-200">{run.attempt}</b></span>
-            <span>best <b className="text-slate-200">page {run.best_page}</b></span>
-            <span>layout frozen <b className="text-slate-200">{new Date(run.snapshot_at).toLocaleDateString()}</b></span>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-4">
-        <div className="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-wider text-slate-500">
-          <span>
-            {run.status === 'completed' ? 'All pages cleared' : `Page ${run.current_page} of ${run.page_count}`}
-          </span>
-          <span className="tabular-nums">{pct}%</span>
-        </div>
-        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-800">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-orange-400 to-orange-600 transition-[width] duration-500"
-            style={{ width: `${pct}%` }}
+    <ChallengeHeaderLayout
+      leading={
+        <Link
+          href={backHref}
+          aria-label={dict.streaks.back}
+          {...tip(dict.streaks.back, undefined, 'action')}
+          className={buttonClassName('ghost', 'sm', 'h-11 w-11 px-0')}
+        >
+          <ChevronIcon className="icon-lg rotate-180" aria-hidden="true" />
+        </Link>
+      }
+      stats={
+        <>
+          <StreakStatTiles
+            current={cleared}
+            best={run.best_page}
+            currentLabel={dict.streaks.current}
+            bestLabel={dict.streaks.best}
+            currentIcon={<Flame className="icon-lg" aria-hidden="true" />}
+            bestIcon={<TrophyIcon className="icon-lg" aria-hidden="true" />}
           />
-        </div>
-      </div>
-    </div>
+          <FreezeBadge frozen={run.pool_frozen} />
+        </>
+      }
+      actions={
+        <StandardHeaderActions
+          onOpenRules={onOpenRules}
+          onOpenStats={onOpenStats}
+          onOpenHistory={onOpenHistory}
+          onOpenAbandon={onOpenAbandon}
+        />
+      }
+    />
   );
 };

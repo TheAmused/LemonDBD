@@ -1,0 +1,106 @@
+// frontend/src/components/minigames/guessers/ClassicPerkGuesser.tsx
+'use client';
+
+import React from 'react';
+import { Check } from 'lucide-react';
+import type { AttributeEvaluation, GuessRecord } from '@/types/minigame';
+import { staticUrl } from '@/utils/api';
+import { useDictionary } from "@/context/DictionaryContext";
+import { Thumb } from '@/components/common/Thumb';
+import { isPerkType, type PerkType } from '@/utils/perkTypes';
+
+interface ClassicPerkGuesserProps {
+  guesses: GuessRecord[];
+}
+
+export const ClassicPerkGuesser: React.FC<ClassicPerkGuesserProps> = ({ guesses }) => {
+  const dict = useDictionary();
+  if (guesses.length === 0) return null;
+  const t = dict.minigames;
+
+  return (
+    <div className="w-full max-h-list overflow-y-auto overflow-x-auto pb-4 my-6 rounded-card border border-border-color bg-bg-surface/30">
+      <table className="w-full min-w-150 border-separate border-spacing-2 text-center select-none">
+        <thead>
+          <tr className="type-label-sm text-text-muted">
+            <th className="p-2 w-32 text-left">{dict.filters.perks}</th>
+            <th className="p-2 w-24">{t.attributes.role}</th>
+            <th className="p-2 w-36">{dict.sidebar.characters}</th>
+            <th className="p-2 w-28">{t.attributes.perk_types}</th>
+            <th className="p-2 w-24">{t.attributes.is_licensed}</th>
+          </tr>
+        </thead>
+        <tbody className="space-y-2">
+          {guesses.map((item, rowIdx) => {
+            const attrs = item.evaluation.attributes || {};
+            const guess = item.guess;
+            const imgSrc = staticUrl(guess.icon_url) || guess.icon_url;
+
+            return (
+              <tr
+                key={`perk-guess-${rowIdx}-${guess.id}`}
+                className="animate-in fade-in slide-in-from-top-3 duration-300 font-medium text-sm"
+              >
+                <td className="p-2 rounded-card bg-bg-surface border border-border-color text-left">
+                  <div className="flex items-center gap-2.5">
+                    <Thumb src={imgSrc} alt={guess.name} fit="contain" size="lg" fallback={<span className="text-xs text-text-muted">?</span>} />
+                    <span className="truncate text-text-primary font-semibold text-xs leading-snug">
+                      {guess.name}
+                    </span>
+                  </div>
+                </td>
+
+                <PerkAttrCell
+                  evaluation={attrs.role}
+                  value={guess.role || '-'}
+                />
+
+                <PerkAttrCell
+                  evaluation={attrs.character_name}
+                  value={guess.character_name || 'General'}
+                />
+
+                <PerkAttrCell
+                  evaluation={attrs.perk_types}
+                  value={formatPerkTypes(guess.perk_types, dict.perkTypes.labels)}
+                  wrap
+                />
+
+                <PerkAttrCell
+                  evaluation={attrs.is_teachable}
+                  value={guess.is_teachable ? t.attributeValues.yes : t.attributeValues.no}
+                />
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+/** "Generator, Aura" -- primary type first, the order the backend sends, in the UI language. */
+const formatPerkTypes = (types: string[] | null | undefined, labels: Readonly<Record<PerkType, string>>): string =>
+  types && types.length > 0 ? types.map((t) => (isPerkType(t) ? labels[t] : t)).join(', ') : labels.entity;
+
+// `wrap` lets a long value (several perk types) break onto lines instead of being cut off.
+const PerkAttrCell: React.FC<{ evaluation?: AttributeEvaluation; value?: string | null; wrap?: boolean }> = ({ evaluation, value, wrap = false }) => {
+  const status = typeof evaluation === 'string' ? evaluation : evaluation?.status || 'incorrect';
+  const isCorrect = status === 'correct';
+  const isPartial = status === 'partial';
+
+  const bgStyle = isCorrect
+    ? 'bg-accent-green text-text-inverted border-accent-green shadow-accent-green/20'
+    : isPartial
+    ? 'bg-amber-fill text-on-amber-fill border-accent-amber shadow-accent-amber/20'
+    : 'bg-accent-red/20 text-accent-red border-accent-red/40 shadow-accent-red/10';
+
+  return (
+    <td className={`p-2.5 rounded-card border shadow-md font-semibold text-xs transition-all ${bgStyle}`}>
+      <div className="flex items-center justify-center gap-1">
+        <span className={wrap ? 'max-w-35 break-words' : 'truncate max-w-35'}>{value ?? '-'}</span>
+        {isCorrect && <Check className="icon-sm text-text-inverted flex-shrink-0" />}
+      </div>
+    </td>
+  );
+};

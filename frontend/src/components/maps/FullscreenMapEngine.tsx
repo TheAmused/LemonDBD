@@ -1,103 +1,246 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
-import {
-  X,
-  ZoomIn,
-  ZoomOut,
-  RotateCcw,
-  Skull,
-  Shield,
-  Layers,
-  Zap,
-  DoorOpen,
-  Compass,
-  Sparkles,
-  ArrowUp,
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  MessageSquare,
-  Maximize2
-} from 'lucide-react';
-import { MapRealm, MapTile, MapObjective, TotemSpawn, KeyTile, PalletSafetyRating } from '@/types/map';
-import { fetchMapDetail } from '@/services/mapApi';
-import { TileInspectorDrawer, InspectorSelectedItem } from './TileInspectorDrawer';
+import { Button } from '@/components/common/Button';
+import React, { useEffect, useMemo, useState, useRef, useCallback } from 'react';
+import { X, ImageOff, Compass, Maximize2 } from 'lucide-react';
+import type { MapRealm } from '@/types/map';
+import { getLayoutTypeLabel, getMapImageSrc } from '@/utils/mapUtils';
+import { formatNumber } from '@/utils/format';
+import { formatMessage } from '@/utils/i18nFormat';
+import { CheckIcon } from '@/components/icons/DbdIcons';
+import { cn } from '@/utils/cn';
 
-interface FullscreenMapEngineProps {
-  mapId: string;
-  onClose: () => void;
-  availableMaps?: MapRealm[];
-  onSelectMapId?: (id: string) => void;
+import { Modal } from '@/components/common/Modal';
+import { useDictionary } from "@/context/DictionaryContext";
+import { Img } from '@/components/common/Img';
+import { ZoomControl, type ZoomValue } from '@/components/common/ZoomControl';
+import { LandmarkSquare } from '@/components/maps/MapLandmarks';
+import { MapSymbolKey } from '@/components/maps/MapSymbolKey';
+import { MapLegendFrame } from '@/components/maps/MapLegendFrame';
+import { MapLayoutView } from '@/components/maps/MapLayoutView';
+import { layoutViewBox } from '@/utils/mapLayout';
+import { useMapLayout } from '@/hooks/useMapLayout';
+
+/** The zoom steps of the -/+ buttons, in percent of the picture's real size. */
+const MAP_ZOOM_STEPS = [25, 50, 75, 100, 150, 200, 300] as const;
+const MAX_ZOOM = MAP_ZOOM_STEPS[MAP_ZOOM_STEPS.length - 1];
+
+// ─── Legend ──────────────────────────────────────────────────────────────────
+// The map's facts as a legend over the map: surface area, layout, and whether the map has a shack and a
+// main building (drawn as the red and the amber square they are on the map), then a key to the other
+// symbols of the picture (clock numbers, off-limits area, game tile, every landmark code). A card in the
+// corner of the map area, not badges in the header bar. It grows with the screen (wide, 2K, 4K) like the
+// picture beside it. On a phone, where there is no free space beside the map, it is a strip under the
+// header instead, always open, without the key.
+
+const LAYOUT_TONE: Record<string, string> = {
+  Indoor: 'text-accent-red',
+  Hybrid: 'text-accent-amber',
+  Outdoor: 'text-accent-green',
+};
+
+const LEGEND_ICON = 'icon-md shrink-0 wide:icon-lg wide-4k:icon-xl';
+const FACT_ICON = cn(LEGEND_ICON, 'text-accent-red');
+
+function LegendRow({ mark, label, children }: { mark: React.ReactNode; label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2.5 wide-2k:gap-3.5">
+      <dt className="flex items-center gap-2.5 wide-2k:gap-3.5 type-body-screen text-text-muted">
+        {mark}
+        {label}
+      </dt>
+      <dd className="ml-auto pl-3 wide-2k:pl-6 type-strong-screen text-text-primary text-right">{children}</dd>
+    </div>
+  );
 }
 
-export const FullscreenMapEngine: React.FC<FullscreenMapEngineProps> = ({
-  mapId,
-  onClose,
-  availableMaps = [],
-  onSelectMapId,
-}) => {
-  const [activeMap, setActiveMap] = useState<MapRealm | null>(null);
-  const [currentSeed, setCurrentSeed] = useState<string>('seed_a');
-  const [currentFloor, setCurrentFloor] = useState<number>(1);
-  const [loading, setLoading] = useState<boolean>(true);
+/** A structure the map has or lacks: a green check when present, a muted cross when absent. */
+function Presence({ present, label }: { present: boolean; label: string }) {
+  return (
+    <span className="inline-flex">
+      {present ? (
+        <CheckIcon className={cn(LEGEND_ICON, 'text-accent-green')} aria-hidden="true" />
+      ) : (
+        <X className={cn(LEGEND_ICON, 'text-accent-red/70')} aria-hidden="true" />
+      )}
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
 
-  // Zoom & Pan State
-  const [zoom, setZoom] = useState<number>(1.0);
+export const MapDetailsLegend: React.FC<{ map: MapRealm; className?: string }> = ({ map, className }) => {
+  const dict = useDictionary();
+  const m = dict.maps;
+  // The map list leaves the layout out; the key needs it to know which codes the picture shows.
+  const layout = useMapLayout(map);
+  const keyed = layout && !map.layout ? { ...map, layout } : map;
+
+  return (
+    <MapLegendFrame title={m.legendTitle} toggleLabel={m.legendToggleAria} moveLabel={m.legendMoveAria} className={className}>
+      <dl className="grid grid-cols-2 gap-x-5 gap-y-1.5 sm:mt-3 sm:block sm:space-y-2.5 wide-2k:mt-4 wide-2k:space-y-3.5">
+        {map.size_sq_tiles != null && (
+          <LegendRow mark={<Maximize2 className={FACT_ICON} aria-hidden="true" />} label={m.surfaceArea}>
+            {map.size_sq_tiles} {m.sqTilesUnit}
+            {map.size_sq_meters != null && (
+              <span className="block type-caption-screen text-text-muted">
+                {formatMessage(m.sqMetersSuffix, { value: formatNumber(map.size_sq_meters) })}
+              </span>
+            )}
+          </LegendRow>
+        )}
+        {map.layout_type && (
+          <LegendRow mark={<Compass className={FACT_ICON} aria-hidden="true" />} label={m.layoutLabel}>
+            <span className={LAYOUT_TONE[map.layout_type] ?? LAYOUT_TONE.Outdoor}>
+              {getLayoutTypeLabel(map.layout_type, m)}
+            </span>
+          </LegendRow>
+        )}
+        <LegendRow mark={<LandmarkSquare kind="shack" />} label={m.shackYes}>
+          <Presence present={Boolean(map.is_shack)} label={map.is_shack ? m.shackYes : `${m.shackYes}, ${m.legendAbsent}`} />
+        </LegendRow>
+        <LegendRow mark={<LandmarkSquare kind="main" />} label={m.mainBuildingYes}>
+          <Presence present={Boolean(map.is_main_building)} label={map.is_main_building ? m.mainBuildingYes : `${m.mainBuildingYes}, ${m.legendAbsent}`} />
+        </LegendRow>
+      </dl>
+      <MapSymbolKey map={keyed} className="mt-3 max-sm:hidden border-t border-border-color/60 pt-3 wide-2k:mt-4 wide-2k:pt-4" />
+    </MapLegendFrame>
+  );
+};
+
+interface FullscreenMapEngineProps {
+  mapId: number;
+  onClose: () => void;
+  availableMaps?: MapRealm[];
+  backendBase: string;
+}
+
+/** The map chrome + pan/zoom engine, without the Modal shell (also what the unit tests render). */
+export const FullscreenMapEngineView: React.FC<FullscreenMapEngineProps> = ({ mapId, onClose, availableMaps = [], backendBase }) => {
+  const dict = useDictionary();
+  const [imageFailed, setImageFailed] = useState<boolean>(false);
+  const activeMap = useMemo(
+    () => availableMaps.find((m) => m.id === mapId) || null,
+    [availableMaps, mapId]
+  );
+  const layout = useMapLayout(activeMap);
+  const imageSrc = getMapImageSrc(activeMap, backendBase);
+
+  // Zoom is a percent of the picture's real size, or 'fit' (the whole picture in the map area, which is
+  // also how a map opens). Wheel and pinch zoom freely between the smallest step (or Fit, if smaller) and
+  // the largest; the -/+ buttons step to the next of MAP_ZOOM_STEPS.
+  const [zoom, setZoom] = useState<ZoomValue>('fit');
+  const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [dragStart, setDragStart] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
-  // Touch Pinch Distance
   const [initialPinchDistance, setInitialPinchDistance] = useState<number | null>(null);
-  const [initialZoom, setInitialZoom] = useState<number>(1.0);
+  const [initialZoom, setInitialZoom] = useState<number>(100);
 
-  // Layer Filter Toggles
-  const [showPallets, setShowPallets] = useState<boolean>(true);
-  const [showWindows, setShowWindows] = useState<boolean>(true);
-  const [showTotems, setShowTotems] = useState<boolean>(true);
-  const [showGenerators, setShowGenerators] = useState<boolean>(true);
-  const [showExitHatch, setShowExitHatch] = useState<boolean>(true);
-  const [showTiles, setShowTiles] = useState<boolean>(true);
-  const [showCallouts, setShowCallouts] = useState<boolean>(true);
+  // Another map: start from a fresh view. Done while rendering (not in an effect), so the new
+  // map never paints with the previous one's zoom and pan first.
+  const [viewedMapId, setViewedMapId] = useState(mapId);
+  if (viewedMapId !== mapId) {
+    setViewedMapId(mapId);
+    setImageFailed(false);
+    setNatural(null);
+    setZoom('fit');
+    setPan({ x: 0, y: 0 });
+  }
 
-  // Drawer Inspector State
-  const [selectedInspectorItem, setSelectedInspectorItem] = useState<InspectorSelectedItem>(null);
-  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
+  const isMultiFloor = Boolean(layout && layout.floors.length > 1);
+  const isStacked = isMultiFloor && box ? box.w < box.h || box.w < 640 : false;
+  const multiFloor = useMemo(() => {
+    if (!layout || layout.floors.length <= 1) return null;
+    const order: Record<string, number> = { lower: 0, upper: 1 };
+    const floors = layout.floors
+      .map((floor, idx) => ({ floor, idx }))
+      .sort((a, b) => (order[a.floor.label ?? ''] ?? 2) - (order[b.floor.label ?? ''] ?? 2));
+    const hasRooms = layout.floors.some((f) => (f.rooms?.length ?? 0) > 0);
+    const vb = layoutViewBox(layout, hasRooms);
+    const pxPerM = 8;
+    const panelW = Math.round(vb.w * pxPerM);
+    const panelH = Math.round(vb.h * pxPerM);
+    const headerH = 32;
+    const gap = 24;
+    const size = isStacked
+      ? { w: panelW, h: (panelH + headerH) * floors.length + gap * (floors.length - 1) }
+      : { w: panelW * floors.length + gap * (floors.length - 1), h: panelH + headerH };
+    return { floors, panelW, panelH, headerH, gap, size };
+  }, [layout, isStacked]);
+
+  const effectiveNatural = multiFloor ? multiFloor.size : natural;
+  const fitPercent = effectiveNatural && box ? Math.min(box.w / effectiveNatural.w, box.h / effectiveNatural.h) * 100 : 100;
+  const zoomPercent = zoom === 'fit' ? fitPercent : zoom;
+  // Fit can be above the largest step (a small picture on a big screen), so it widens both bounds.
+  const clampZoom = useCallback(
+    (percent: number) =>
+      Math.min(Math.max(percent, Math.min(MAP_ZOOM_STEPS[0], fitPercent)), Math.max(MAX_ZOOM, fitPercent)),
+    [fitPercent]
+  );
+  // The wheel listener is attached once, so it reads the latest values from here.
+  const zoomRef = useRef({ zoomPercent, clampZoom });
+  useEffect(() => {
+    zoomRef.current = { zoomPercent, clampZoom };
+  });
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const pointerDownPosRef = useRef<{ x: number; y: number } | null>(null);
+  const draggedRef = useRef<boolean>(false);
 
-  // Fetch Map Detail when mapId, seed, or floor changes
+  // The room the picture can fill: the map area minus its padding (the bottom padding keeps the toolbar clear).
   useEffect(() => {
-    async function loadDetail() {
-      setLoading(true);
-      try {
-        const data = await fetchMapDetail(mapId, currentSeed, currentFloor);
-        setActiveMap(data.map);
-      } catch (err) {
-        console.error('Failed to load fullscreen map data:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadDetail();
-  }, [mapId, currentSeed, currentFloor]);
+    const el = containerRef.current;
+    if (!el) return;
+    const measure = () => {
+      const cs = getComputedStyle(el);
+      const w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const h = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (w > 0 && h > 0) setBox((prev) => (prev && prev.w === w && prev.h === h ? prev : { w, h }));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const { zoomPercent: current, clampZoom: clamp } = zoomRef.current;
+      setZoom(clamp(current * (e.deltaY < 0 ? 1.15 : 0.85)));
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener('wheel', onWheel);
+    };
+  }, []);
 
-  // Handle Wheel Zoom (10% to 500% -> 0.1 to 5.0 scale)
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    const zoomFactor = e.deltaY < 0 ? 1.15 : 0.85;
-    setZoom((prev) => Math.min(Math.max(prev * zoomFactor, 0.1), 5.0));
-  };
+  // The picture's real size, from the load event or, for a cached picture that loaded before React
+  // attached it, straight from the element.
+  const readNatural = useCallback((img: HTMLImageElement | null) => {
+    if (!img || !img.complete || img.naturalWidth === 0) return;
+    const next = { w: img.naturalWidth, h: img.naturalHeight };
+    setNatural((prev) => (prev && prev.w === next.w && prev.h === next.h ? prev : next));
+  }, []);
 
-  // Mouse Drag Handlers
+  // The picture being panned: the callout <img>.
+  const isImageTarget = (target: EventTarget) => (target as Element).closest?.('[data-pan-target]') != null;
+
   const handleMouseDown = (e: React.MouseEvent) => {
-    if (e.button !== 0) return; // Only main left click
-    setIsDragging(true);
-    setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
+    if (e.button !== 0) return;
+    pointerDownPosRef.current = { x: e.clientX, y: e.clientY };
+    draggedRef.current = false;
+    if (isImageTarget(e.target)) {
+      setIsDragging(true);
+      setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
+    }
   };
 
   const handleMouseMove = (e: React.MouseEvent) => {
+    if (pointerDownPosRef.current && !draggedRef.current) {
+      const dx = e.clientX - pointerDownPosRef.current.x;
+      const dy = e.clientY - pointerDownPosRef.current.y;
+      if (Math.hypot(dx, dy) > 5) draggedRef.current = true;
+    }
     if (!isDragging) return;
     setPan({
       x: e.clientX - dragStart.x,
@@ -109,14 +252,21 @@ export const FullscreenMapEngine: React.FC<FullscreenMapEngineProps> = ({
     setIsDragging(false);
   };
 
-  // Touch Handlers for Mobile Drag & Pinch Zoom
+  const handleBackgroundClick = (e: React.MouseEvent) => {
+    if (!draggedRef.current && !isImageTarget(e.target)) onClose();
+  };
+
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length === 1) {
-      setIsDragging(true);
-      setDragStart({
-        x: e.touches[0].clientX - pan.x,
-        y: e.touches[0].clientY - pan.y,
-      });
+      pointerDownPosRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      draggedRef.current = false;
+      if (isImageTarget(e.target)) {
+        setIsDragging(true);
+        setDragStart({
+          x: e.touches[0].clientX - pan.x,
+          y: e.touches[0].clientY - pan.y,
+        });
+      }
     } else if (e.touches.length === 2) {
       setIsDragging(false);
       const dist = Math.hypot(
@@ -124,23 +274,27 @@ export const FullscreenMapEngine: React.FC<FullscreenMapEngineProps> = ({
         e.touches[0].clientY - e.touches[1].clientY
       );
       setInitialPinchDistance(dist);
-      setInitialZoom(zoom);
+      setInitialZoom(zoomPercent);
     }
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
+    if (pointerDownPosRef.current && !draggedRef.current && e.touches.length === 1) {
+      const dx = e.touches[0].clientX - pointerDownPosRef.current.x;
+      const dy = e.touches[0].clientY - pointerDownPosRef.current.y;
+      if (Math.hypot(dx, dy) > 5) draggedRef.current = true;
+    }
     if (e.touches.length === 1 && isDragging) {
       setPan({
         x: e.touches[0].clientX - dragStart.x,
         y: e.touches[0].clientY - dragStart.y,
       });
-    } else if (e.touches.length === 2 && initialPinchDistance !== null) {
+    } else if (e.touches.length === 2 && initialPinchDistance !== null && initialPinchDistance > 0) {
       const currentDist = Math.hypot(
         e.touches[0].clientX - e.touches[1].clientX,
         e.touches[0].clientY - e.touches[1].clientY
       );
-      const factor = currentDist / initialPinchDistance;
-      setZoom(Math.min(Math.max(initialZoom * factor, 0.1), 5.0));
+      setZoom(clampZoom(initialZoom * (currentDist / initialPinchDistance)));
     }
   };
 
@@ -149,417 +303,175 @@ export const FullscreenMapEngine: React.FC<FullscreenMapEngineProps> = ({
     setInitialPinchDistance(null);
   };
 
-  const handleResetView = () => {
-    setZoom(1.0);
+  // Fit and the percent button also bring the picture back to the middle; a -/+ step keeps the pan.
+  const handleZoomChange = (next: ZoomValue) => {
+    if (next === 'fit') setPan({ x: 0, y: 0 });
+    setZoom(next === 'fit' ? next : clampZoom(next));
+  };
+  const handleZoomReset = () => {
     setPan({ x: 0, y: 0 });
-  };
-
-  const handleItemClick = (item: InspectorSelectedItem, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setSelectedInspectorItem(item);
-    setIsDrawerOpen(true);
-  };
-
-  // Helper for pallet safety ring styling
-  const getPalletRingClass = (rating?: PalletSafetyRating | null) => {
-    switch (rating) {
-      case 'god':
-        return 'ring-4 ring-emerald-500 bg-emerald-950/90 text-emerald-300 shadow-emerald-500/40';
-      case 'safe':
-        return 'ring-4 ring-blue-500 bg-blue-950/90 text-blue-300 shadow-blue-500/40';
-      case 'mindgameable':
-        return 'ring-4 ring-amber-500 bg-amber-950/90 text-amber-300 shadow-amber-500/40';
-      case 'unsafe':
-        return 'ring-4 ring-rose-500 bg-rose-950/90 text-rose-300 shadow-rose-500/40';
-      default:
-        return 'ring-2 ring-amber-400/60 bg-slate-900 text-amber-300';
-    }
-  };
-
-  // Vault direction arrow renderer
-  const renderVaultArrows = (vaultDirs?: string[] | string) => {
-    const dirsStr = Array.isArray(vaultDirs) ? vaultDirs.join(' ') : vaultDirs || '';
-    const lower = dirsStr.toLowerCase();
-
-    return (
-      <div className="flex items-center gap-0.5 text-[9px] text-indigo-300 font-bold">
-        {lower.includes('north') && <ArrowUp className="w-3 h-3 text-indigo-400" />}
-        {lower.includes('south') && <ArrowDown className="w-3 h-3 text-indigo-400" />}
-        {lower.includes('west') && <ArrowLeft className="w-3 h-3 text-indigo-400" />}
-        {lower.includes('east') && <ArrowRight className="w-3 h-3 text-indigo-400" />}
-      </div>
-    );
+    setZoom(100);
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950 flex flex-col justify-between overflow-hidden select-none text-slate-100">
-      {/* Top Floating Control Bar */}
-      <div className="absolute top-0 inset-x-0 z-40 p-4 bg-gradient-to-b from-slate-950/95 via-slate-950/80 to-transparent backdrop-blur-md flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/50">
-        {/* Left: Exit & Map Info */}
-        <div className="flex items-center gap-3">
-          <button
+    <div className="relative flex min-h-0 flex-1 flex-col justify-between overflow-hidden text-text-primary">
+      <header className="relative shrink-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-3 sm:px-6 py-2 sm:py-2.5 bg-bg-primary border-b border-border-color/80 shadow-2xl">
+        <span aria-hidden="true" />
+        <h2 className="min-w-0 truncate text-center type-page-title text-text-primary">{activeMap?.name}</h2>
+        <div className="flex justify-end">
+          <Button
+            variant="ghost"
+            size="md"
+            icon
+            data-modal-close
             onClick={onClose}
-            className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 font-bold text-xs flex items-center gap-2 transition-all shadow-md"
+            aria-label={dict.modal.close}
           >
-            <X className="w-4 h-4 text-amber-500" />
-            <span>Close Engine</span>
-          </button>
-
-          {activeMap && (
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-extrabold text-white tracking-wide">{activeMap.name}</h1>
-                {availableMaps.length > 0 && onSelectMapId && (
-                  <select
-                    value={activeMap.id}
-                    onChange={(e) => onSelectMapId(e.target.value)}
-                    className="bg-slate-900 border border-slate-800 text-amber-400 text-xs font-bold rounded-lg px-2 py-1 focus:outline-none focus:border-amber-500"
-                  >
-                    {availableMaps.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-              <span className="text-xs text-amber-400/90 font-medium">{activeMap.realm} • {activeMap.layout_type}</span>
-            </div>
-          )}
+            <X aria-hidden="true" />
+          </Button>
         </div>
+      </header>
 
-        {/* Right: Seed Variant & Floor Switcher */}
-        <div className="flex items-center gap-3">
-          {/* Seed Variant Selector */}
-          <div className="flex items-center bg-slate-900/90 border border-slate-800 p-1 rounded-xl shadow-inner">
-            <span className="text-[10px] font-mono uppercase text-slate-500 px-2 font-bold">Variant:</span>
-            {['seed_a', 'seed_b', 'seed_c'].map((seedKey, idx) => {
-              const label = `Seed ${String.fromCharCode(65 + idx)}`;
-              const isActive = currentSeed === seedKey;
-              return (
-                <button
-                  key={seedKey}
-                  onClick={() => setCurrentSeed(seedKey)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
-                    isActive
-                      ? 'bg-amber-500 text-slate-950 shadow-md scale-105'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
+      {/* In the flow under the header on a phone; over the map's corner from `sm` up. */}
+      {activeMap && (
+        <MapDetailsLegend map={activeMap} className="relative z-30 shrink-0 sm:absolute sm:left-6 sm:top-20 sm:z-40" />
+      )}
 
-          {/* Floor Switcher */}
-          <div className="flex items-center bg-slate-900/90 border border-slate-800 p-1 rounded-xl shadow-inner">
-            <span className="text-[10px] font-mono uppercase text-slate-500 px-2 font-bold">Floor:</span>
-            {[1, 2].map((fl) => {
-              const isActive = currentFloor === fl;
-              return (
-                <button
-                  key={fl}
-                  onClick={() => setCurrentFloor(fl)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                    isActive
-                      ? 'bg-indigo-600 text-white shadow-md scale-105'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Floor {fl}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Main Interactive Pan/Zoom Canvas Stage */}
       <div
         ref={containerRef}
-        onWheel={handleWheel}
+        // Drag-to-pan for pointers; the zoom and reset buttons below are the keyboard controls.
+        role="presentation"
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
+        onClick={handleBackgroundClick}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="relative flex-1 w-full h-full cursor-grab active:cursor-grabbing overflow-hidden flex items-center justify-center bg-slate-950"
+        onTouchCancel={handleTouchEnd}
+        style={{ touchAction: 'none' }}
+        className="relative flex-1 min-h-0 w-full cursor-default overflow-hidden flex items-center justify-center bg-bg-primary pt-4 pb-20 px-4"
       >
-        {/* Tactical Grid Background Layer */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:32px_32px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:24px_24px] opacity-20 pointer-events-none" />
-
-        {/* Loading Indicator */}
-        {loading && (
-          <div className="absolute z-30 inset-0 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm">
-            <div className="flex flex-col items-center gap-3">
-              <Compass className="w-10 h-10 text-amber-500 animate-spin" style={{ animationDuration: '3s' }} />
-              <span className="text-xs font-bold text-slate-300">Rendering Tactical Map Layout...</span>
-            </div>
-          </div>
-        )}
-
-        {/* Scalable & Pannable Container */}
-        <div
-          style={{
-            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-            transformOrigin: 'center center',
-          }}
-          className="relative w-[900px] h-[700px] bg-slate-900/80 border-2 border-slate-800 rounded-3xl shadow-2xl transition-transform duration-75 ease-out select-none"
-        >
-          {/* Map Blueprint Grid Coordinates */}
-          <div className="absolute inset-0 rounded-3xl border border-slate-700/40 p-4 pointer-events-none">
-            <div className="absolute top-3 left-4 text-[10px] font-mono text-slate-600 uppercase tracking-wider">
-              [ {activeMap?.realm || 'REALM'} • FLOOR {currentFloor} • VARIANT {currentSeed.toUpperCase()} ]
-            </div>
-            <div className="absolute bottom-3 right-4 text-[10px] font-mono text-amber-500/60 uppercase">
-              LemonDBD Tactical Engine v2.0
-            </div>
-            {/* Center Compass Rose */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 border border-slate-800/40 rounded-full flex items-center justify-center opacity-30">
-              <Compass className="w-16 h-16 text-slate-700" />
-            </div>
-          </div>
-
-          {/* RENDER MAP TILES */}
-          {showTiles &&
-            activeMap?.tiles?.map((tile, idx) => {
-              const isPalletTile = tile.has_pallet;
-              const isWindowTile = tile.has_window;
-
+        {multiFloor && layout ? (
+          <div
+            data-pan-target
+            data-layout-orientation={isStacked ? 'vertical' : 'horizontal'}
+            style={{
+              width: multiFloor.size.w,
+              height: multiFloor.size.h,
+              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoomPercent / 100})`,
+              transformOrigin: 'center center',
+              transition: isDragging ? 'none' : 'transform 75ms ease-out',
+            }}
+            className={cn(
+              'shrink-0 select-none flex items-center justify-center rounded-card bg-bg-surface/60 p-3 shadow-2xl',
+              isStacked ? 'flex-col gap-6' : 'flex-row gap-6',
+              isDragging ? 'cursor-grabbing' : 'cursor-grab'
+            )}
+          >
+            {multiFloor.floors.map(({ floor, idx }, pos) => {
+              const floorTitle =
+                floor.label === 'lower'
+                  ? dict.maps.floorLower
+                  : floor.label === 'upper'
+                    ? dict.maps.floorUpper
+                    : `${dict.maps.floorAria} ${idx + 1}`;
               return (
                 <div
-                  key={tile.id || `tile-${idx}`}
-                  style={{ left: `${tile.x}%`, top: `${tile.y}%` }}
-                  onClick={(e) => handleItemClick(tile, e)}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer group z-20"
-                >
-                  <div className="bg-slate-950/90 border border-emerald-500/80 text-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold shadow-xl hover:scale-125 hover:border-amber-400 hover:text-amber-300 transition-all flex items-center gap-2">
-                    <span className="text-sm">
-                      {tile.type === 'shack'
-                        ? '🛖'
-                        : tile.type === 'main'
-                        ? '🏛️'
-                        : tile.type === 'gym'
-                        ? '🧱'
-                        : '🧩'}
-                    </span>
-                    <span>{tile.name}</span>
-
-                    {/* Pallet Safety Badge preview if applicable */}
-                    {isPalletTile && showPallets && (
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono ${getPalletRingClass(tile.pallet_safety_rating)}`}>
-                        🪵
-                      </span>
-                    )}
-
-                    {/* Vault Arrow Preview */}
-                    {isWindowTile && showWindows && renderVaultArrows(tile.vault_directions || tile.vault_direction)}
-                  </div>
-
-                  {/* Callout Label */}
-                  {showCallouts && (
-                    <div className="mt-1 text-[10px] font-mono text-slate-400 bg-slate-950/80 px-2 py-0.5 rounded border border-slate-800 text-center shadow whitespace-nowrap">
-                      📢 {tile.callout_label || tile.name}
-                    </div>
+                  key={idx}
+                  style={{ width: multiFloor.panelW }}
+                  className={cn(
+                    'flex flex-col items-center shrink-0',
+                    pos > 0 && (isStacked ? 'border-t border-border-color/60 pt-4' : 'border-l border-border-color/60 pl-4')
                   )}
+                >
+                  <span className="text-base font-black uppercase tracking-wider text-text-primary mb-1">{floorTitle}</span>
+                  <MapLayoutView
+                    layout={layout}
+                    floorIndex={idx}
+                    title={`${activeMap?.name || ''}, ${floorTitle}`}
+                    className="w-full h-auto"
+                  />
                 </div>
               );
             })}
-
-          {/* RENDER MAP OBJECTIVES (Totems, Generators, Exit Gates, Hatch, Chests, Pallets, Windows) */}
-          {activeMap?.objectives?.map((obj, idx) => {
-            const isTotem = obj.type === 'totem';
-            const isGen = obj.type === 'generator';
-            const isExit = obj.type === 'exit_gate';
-            const isHatch = obj.type === 'hatch';
-            const isPallet = obj.type === 'pallet' || obj.pallet_safety_rating;
-            const isWindow = obj.type === 'window' || obj.vault_direction;
-
-            if (isTotem && !showTotems) return null;
-            if (isGen && !showGenerators) return null;
-            if ((isExit || isHatch) && !showExitHatch) return null;
-            if (isPallet && !showPallets && !isGen && !isTotem && !isExit && !isHatch) return null;
-            if (isWindow && !showWindows && !isGen && !isTotem && !isExit && !isHatch) return null;
-
-            return (
-              <div
-                key={obj.id || `obj-${idx}`}
-                style={{ left: `${obj.x}%`, top: `${obj.y}%` }}
-                onClick={(e) => handleItemClick(obj, e)}
-                className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer group z-25 hover:z-40"
-              >
-                {/* Icon Badge */}
-                <div
-                  className={`p-2 rounded-2xl shadow-xl border flex items-center justify-center transition-all duration-200 group-hover:scale-130 ${
-                    isTotem
-                      ? 'bg-red-950/90 border-red-500 text-red-400 ring-2 ring-red-500/40'
-                      : isGen
-                      ? 'bg-amber-950/90 border-amber-500 text-amber-400 ring-2 ring-amber-500/40'
-                      : isExit
-                      ? 'bg-emerald-950/90 border-emerald-500 text-emerald-400'
-                      : isHatch
-                      ? 'bg-purple-950/90 border-purple-500 text-purple-300'
-                      : isPallet
-                      ? getPalletRingClass(obj.pallet_safety_rating)
-                      : 'bg-slate-900 border-slate-700 text-slate-300'
-                  }`}
-                >
-                  {isTotem && <Skull className="w-4 h-4" />}
-                  {isGen && <Zap className="w-4 h-4" />}
-                  {isExit && <DoorOpen className="w-4 h-4" />}
-                  {isHatch && <span className="text-sm">🕳️</span>}
-                  {isPallet && !isTotem && !isGen && <span className="text-sm">🪵</span>}
-                  {isWindow && !isPallet && !isTotem && !isGen && <span className="text-sm">🪟</span>}
-                </div>
-
-                {/* Callout Label */}
-                {showCallouts && obj.location_description && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 hidden group-hover:block whitespace-nowrap bg-slate-950 text-white text-[10px] font-bold px-2 py-1 rounded-md border border-slate-700 shadow-2xl z-50">
-                    📢 {obj.location_description}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Floating Bottom Filter Controls Bar */}
-      <div className="absolute bottom-6 inset-x-6 z-40 flex flex-col md:flex-row items-center justify-between gap-4 pointer-events-none">
-        {/* Layer Filters Floating Pill Bar */}
-        <div className="pointer-events-auto flex items-center gap-1.5 bg-slate-900/90 border border-slate-800 p-2 rounded-2xl backdrop-blur-xl shadow-2xl overflow-x-auto max-w-full">
-          <div className="px-2 text-[10px] font-mono uppercase text-slate-500 font-bold flex items-center gap-1">
-            <Layers className="w-3.5 h-3.5 text-amber-500" />
-            Layers:
           </div>
-
-          <button
-            onClick={() => setShowPallets(!showPallets)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-              showPallets
-                ? 'bg-amber-950 border border-amber-500/60 text-amber-300 shadow-md'
-                : 'bg-slate-950 text-slate-500 border border-slate-800'
+        ) : imageSrc && !imageFailed ? (
+          <Img
+            data-pan-target
+            src={imageSrc}
+            alt={activeMap?.name || ''}
+            draggable={false}
+            ref={readNatural}
+            onLoad={(e) => readNatural(e.currentTarget)}
+            style={{
+              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoomPercent / 100})`,
+              transformOrigin: 'center center',
+              transition: isDragging ? 'none' : 'transform 75ms ease-out',
+            }}
+            className={`max-w-none shrink-0 select-none shadow-2xl ${natural ? '' : 'invisible'} ${
+              isDragging ? 'cursor-grabbing' : 'cursor-grab'
             }`}
-          >
-            <span>🪵 Pallets</span>
-          </button>
-
-          <button
-            onClick={() => setShowWindows(!showWindows)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-              showWindows
-                ? 'bg-indigo-950 border border-indigo-500/60 text-indigo-300 shadow-md'
-                : 'bg-slate-950 text-slate-500 border border-slate-800'
-            }`}
-          >
-            <span>🪟 Windows</span>
-          </button>
-
-          <button
-            onClick={() => setShowTotems(!showTotems)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-              showTotems
-                ? 'bg-red-950 border border-red-500/60 text-red-400 shadow-md'
-                : 'bg-slate-950 text-slate-500 border border-slate-800'
-            }`}
-          >
-            <Skull className="w-3.5 h-3.5" />
-            <span>Totems</span>
-          </button>
-
-          <button
-            onClick={() => setShowGenerators(!showGenerators)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-              showGenerators
-                ? 'bg-amber-950 border border-amber-400/60 text-amber-400 shadow-md'
-                : 'bg-slate-950 text-slate-500 border border-slate-800'
-            }`}
-          >
-            <Zap className="w-3.5 h-3.5" />
-            <span>Gens</span>
-          </button>
-
-          <button
-            onClick={() => setShowExitHatch(!showExitHatch)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-              showExitHatch
-                ? 'bg-emerald-950 border border-emerald-500/60 text-emerald-300 shadow-md'
-                : 'bg-slate-950 text-slate-500 border border-slate-800'
-            }`}
-          >
-            <DoorOpen className="w-3.5 h-3.5" />
-            <span>Gates & Hatch</span>
-          </button>
-
-          <button
-            onClick={() => setShowTiles(!showTiles)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-              showTiles
-                ? 'bg-emerald-950 border border-emerald-500/60 text-emerald-400 shadow-md'
-                : 'bg-slate-950 text-slate-500 border border-slate-800'
-            }`}
-          >
-            <Shield className="w-3.5 h-3.5" />
-            <span>Tiles</span>
-          </button>
-
-          <button
-            onClick={() => setShowCallouts(!showCallouts)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-              showCallouts
-                ? 'bg-blue-950 border border-blue-500/60 text-blue-300 shadow-md'
-                : 'bg-slate-950 text-slate-500 border border-slate-800'
-            }`}
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Callouts</span>
-          </button>
-        </div>
-
-        {/* Zoom Controls Widget */}
-        <div className="pointer-events-auto flex items-center gap-2 bg-slate-900/90 border border-slate-800 p-2 rounded-2xl backdrop-blur-xl shadow-2xl">
-          <button
-            onClick={() => setZoom((z) => Math.max(z - 0.2, 0.1))}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-            title="Zoom Out"
-          >
-            <ZoomOut className="w-4 h-4" />
-          </button>
-
-          <span className="text-xs font-mono font-bold text-amber-400 px-2 min-w-[50px] text-center">
-            {Math.round(zoom * 100)}%
-          </span>
-
-          <button
-            onClick={() => setZoom((z) => Math.min(z + 0.2, 5.0))}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-            title="Zoom In"
-          >
-            <ZoomIn className="w-4 h-4" />
-          </button>
-
-          <div className="w-px h-4 bg-slate-800 my-auto" />
-
-          <button
-            onClick={handleResetView}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-            title="Reset Pan & Zoom"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-        </div>
+            onError={() => setImageFailed(true)}
+          />
+        ) : (
+          <div className="flex flex-col items-center gap-3 text-text-muted">
+            <ImageOff className="w-12 h-12" />
+            <span className="type-label-sm">
+              {dict.maps.noMapsFound}
+            </span>
+          </div>
+        )}
       </div>
 
-      {/* Side Inspector Drawer */}
-      <TileInspectorDrawer
-        isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
-        selectedItem={selectedInspectorItem}
-      />
+      <footer className="absolute inset-x-0 bottom-4 sm:inset-x-auto sm:right-6 z-40 flex justify-center sm:justify-end pointer-events-none">
+        <div role="toolbar" aria-label={dict.maps.engineControlsAria} className="pointer-events-auto">
+          <ZoomControl
+            value={zoom}
+            steps={MAP_ZOOM_STEPS}
+            onChange={handleZoomChange}
+            onReset={handleZoomReset}
+            fitValue={fitPercent}
+            labels={{
+              zoomOut: dict.maps.zoomOut,
+              zoomIn: dict.maps.zoomIn,
+              reset: dict.maps.zoomReset,
+              fit: dict.maps.zoomFit,
+              fitHint: dict.maps.zoomFitHint,
+            }}
+            className="shadow-2xl"
+          />
+        </div>
+      </footer>
     </div>
+  );
+};
+
+/**
+ * Shared fullscreen <Modal> (portal, scroll lock, Escape, focus trap) around the
+ * engine. Only the chrome is wrapped: the pan/zoom/pinch engine stays
+ * hand-written. The container is offset by the desktop sidebar width
+ * (`--sidebar-width`, 0 on mobile) so the sidebar stays reachable, like before.
+ */
+export const FullscreenMapEngine: React.FC<FullscreenMapEngineProps> = (props) => {
+  const dict = useDictionary();
+  return (
+  <Modal
+    isOpen
+    onClose={props.onClose}
+    variant="fullscreen"
+    testId="fullscreen-map-engine"
+    ariaLabel={dict.maps.fullscreenEngineAria}
+    closeButton="none"
+    backdrop="none"
+    borderless
+    zIndexClassName="z-40 lg:z-30"
+    containerClassName="left-[var(--sidebar-width,0rem)] right-0 w-auto transition-[left] duration-300 ease-in-out"
+    className="bg-bg-primary"
+    bodyClassName="flex flex-col overflow-hidden"
+  >
+    <FullscreenMapEngineView {...props} />
+  </Modal>
   );
 };

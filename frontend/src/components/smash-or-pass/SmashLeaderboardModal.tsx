@@ -1,0 +1,503 @@
+'use client';
+// frontend/src/components/smash-or-pass/SmashLeaderboardModal.tsx
+
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import {
+  Search,
+  ArrowDownUp,
+  X,
+  Flame,
+  Layers,
+  User,
+} from 'lucide-react';
+import type { LeaderboardItem } from '@/types/smashOrPass';
+
+import { Modal } from '@/components/common/Modal';
+import { CustomDropdown, type DropdownOption } from '@/components/common/CustomDropdown';
+import { Tooltip } from '@/components/common/Tooltip';
+import { getBackendBaseUrl } from '@/utils/perkUtils';
+import { FriendzoneIcon, EldritchVoidIcon, RankFirstIcon, HeartIcon } from '@/components/icons/DbdIcons';
+
+
+import { Button } from '@/components/common/Button';
+import { Input } from '@/components/common/Field';
+import { CandidateRow, type TierConfig } from "./SmashLeaderboardParts";
+import { useDictionary } from "@/context/DictionaryContext";
+import { IconTile } from '@/components/common/IconTile';
+import { useOnValueChange } from '@/hooks/useOnValueChange';
+
+export interface SmashLeaderboardModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  items: LeaderboardItem[];
+  userSmashes?: Array<{ slug: string; vote: 'smash' | 'pass'; timestamp: number }>;
+  onSelectCharacter?: (character: LeaderboardItem) => void;
+  editionName?: string;
+  isAuthenticated?: boolean;
+  locale?: string;
+}
+
+type TierKey = 'godTier' | 'fatalAttraction' | 'friendzone' | 'eldritchVoid';
+// LocalizedMetadata is gone: it described the duplicate `i18n` / `translations` blobs and
+// the `title` twin of `archetype`. EntityProfile (via localizedProfile) covers it now.
+CandidateRow.displayName = 'CandidateRow';
+
+export const SmashLeaderboardModal: React.FC<SmashLeaderboardModalProps> = ({
+      isOpen,
+      onClose,
+      items,
+      userSmashes = [],
+      onSelectCharacter,
+      editionName = '',
+      locale = 'en',
+    }) => {
+  const dict = useDictionary();
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [genderFilter, setGenderFilter] = useState<'all' | 'female' | 'male' | 'monster_other'>('all');
+  const [sortBy, setSortBy] = useState<'smash_rate' | 'total_votes' | 'smash_count'>('smash_rate');
+  const [viewMode, setViewMode] = useState<'flat' | 'grouped'>('flat');
+  const [visibleCount, setVisibleCount] = useState<number>(35);
+
+  // Reset pagination slicing on filters or modal open
+  useOnValueChange(JSON.stringify([searchQuery, genderFilter, sortBy, viewMode, isOpen]), () =>
+    setVisibleCount(35)
+  );
+
+  // PC Grabbing & Drag-to-Scroll Physics
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const isMouseDownRef = useRef<boolean>(false);
+  const dragStartRef = useRef<{ startY: number; scrollTop: number; isDragging: boolean }>({
+    startY: 0,
+    scrollTop: 0,
+    isDragging: false,
+  });
+  const [isGrabbing, setIsGrabbing] = useState<boolean>(false);
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('input, button, select, a, [data-prevent-drag="true"]')) {
+      return;
+    }
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    isMouseDownRef.current = true;
+    setIsGrabbing(true);
+    dragStartRef.current = {
+      startY: e.clientY,
+      scrollTop: container.scrollTop,
+      isDragging: false,
+    };
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isMouseDownRef.current) return;
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const deltaY = e.clientY - dragStartRef.current.startY;
+    if (Math.abs(deltaY) > 5) {
+      dragStartRef.current.isDragging = true;
+    }
+    container.scrollTop = dragStartRef.current.scrollTop - deltaY;
+  };
+
+  const handleMouseUp = () => {
+    isMouseDownRef.current = false;
+    setIsGrabbing(false);
+  };
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const target = e.currentTarget;
+    if (target.scrollTop + target.clientHeight >= target.scrollHeight - 350) {
+      setVisibleCount((prev) => prev + 35);
+    }
+  };
+
+  const checkDragState = useCallback(() => dragStartRef.current.isDragging, []);
+  const checkMouseDown = useCallback(() => isMouseDownRef.current, []);
+
+  const backendBase = getBackendBaseUrl();
+  const rawSmashDict = dict.smashOrPass;
+
+  const userVotedSet = useMemo(() => {
+    return new Set(userSmashes.map((s) => s.slug));
+  }, [userSmashes]);
+
+  const getItemTierKey = (smashRate: number, totalVotes: number): TierKey | null => {
+    if (totalVotes === 0) return null;
+    if (smashRate >= 80) return 'godTier';
+    if (smashRate >= 60) return 'fatalAttraction';
+    if (smashRate >= 40) return 'friendzone';
+    return 'eldritchVoid';
+  };
+
+  const tierMetadata: Record<TierKey, TierConfig> = useMemo(
+    () => ({
+      godTier: {
+        name: rawSmashDict.tiers.godTier,
+        style: 'border-accent-amber/50 bg-accent-amber/15 text-accent-amber',
+        icon: <RankFirstIcon className="icon-sm text-accent-amber" aria-hidden="true" />,
+        range: '>= 80%',
+      },
+      fatalAttraction: {
+        name: rawSmashDict.tiers.fatalAttraction,
+        style: 'border-accent-red/50 bg-accent-red/15 text-accent-red',
+        icon: <Flame className="icon-sm text-accent-red" aria-hidden="true" />,
+        range: '60% - 79%',
+      },
+      friendzone: {
+        name: rawSmashDict.tiers.friendzone,
+        style: 'border-border-color bg-bg-elevated text-text-secondary',
+        icon: <FriendzoneIcon className="icon-sm text-text-secondary" aria-hidden="true" />,
+        range: '40% - 59%',
+      },
+      eldritchVoid: {
+        name: rawSmashDict.tiers.eldritchVoid,
+        style: 'border-border-color bg-bg-elevated text-text-muted',
+        icon: <EldritchVoidIcon className="icon-sm text-text-muted" aria-hidden="true" />,
+        range: '< 40%',
+      },
+    }),
+    [rawSmashDict]
+  );
+
+  const filteredItems = useMemo(() => {
+    return items
+      .filter((item) => {
+        const itemSlug = item.slug || item.character_slug || '';
+        const itemName = item.name || item.character_name || '';
+
+        if (genderFilter !== 'all' && item.gender !== genderFilter) return false;
+
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          const matchesName = itemName.toLowerCase().includes(q);
+          const matchesSlug = itemSlug.toLowerCase().includes(q);
+          const matchesRole = item.role.toLowerCase().includes(q);
+          if (!matchesName && !matchesSlug && !matchesRole) return false;
+        }
+
+        return true;
+      })
+      .sort((a, b) => {
+        const aRate = a.smash_rate ?? a.stat?.smash_rate ?? 0;
+        const bRate = b.smash_rate ?? b.stat?.smash_rate ?? 0;
+        const aTotal = a.total_votes ?? a.stat?.total_votes ?? 0;
+        const bTotal = b.total_votes ?? b.stat?.total_votes ?? 0;
+        const aSmash = a.smash_count ?? a.stat?.smash_count ?? 0;
+        const bSmash = b.smash_count ?? b.stat?.smash_count ?? 0;
+
+        if (sortBy === 'smash_rate') {
+          if (bRate !== aRate) return bRate - aRate;
+          return bTotal - aTotal;
+        }
+        if (sortBy === 'total_votes') {
+          if (bTotal !== aTotal) return bTotal - aTotal;
+          return bRate - aRate;
+        }
+        if (sortBy === 'smash_count') {
+          return bSmash - aSmash;
+        }
+        return 0;
+      });
+  }, [items, genderFilter, searchQuery, sortBy]);
+
+  const totalCommunityVotes = useMemo(() => {
+    return items.reduce((acc, curr) => acc + (curr.total_votes ?? curr.stat?.total_votes ?? 0), 0);
+  }, [items]);
+
+  const groupedByTier = useMemo(() => {
+    const groups: Record<TierKey, LeaderboardItem[]> = {
+      godTier: [],
+      fatalAttraction: [],
+      friendzone: [],
+      eldritchVoid: [],
+    };
+    filteredItems.forEach((item) => {
+      const totalVotes = item.total_votes ?? item.stat?.total_votes ?? 0;
+      const rate = item.smash_rate ?? item.stat?.smash_rate ?? 0;
+      const tierKey = getItemTierKey(rate, totalVotes);
+      if (tierKey) {
+        groups[tierKey].push(item);
+      }
+    });
+    return groups;
+  }, [filteredItems]);
+
+  const title = rawSmashDict.modals.leaderboardTitle;
+  const searchPlaceholder = rawSmashDict.search;
+  const allGendersLabel = rawSmashDict.filters.allGenders;
+  const femaleOnlyLabel = rawSmashDict.filters.femaleOnly;
+  const maleOnlyLabel = rawSmashDict.filters.maleOnly;
+  const monstersLabel = rawSmashDict.filters.monsters;
+  const unratedLabel = rawSmashDict.tiers.unrated;
+
+  const groupByTierLabel = rawSmashDict.groupByTier;
+  const rankedListLabel = rawSmashDict.rankedList;
+  const sortSmashRateLabel = rawSmashDict.sortSmashRate;
+  const sortTotalVotesLabel = rawSmashDict.sortTotalVotes;
+  const sortMostSmashesLabel = rawSmashDict.sortMostSmashes;
+  const noVotesTitle = rawSmashDict.noCommunityVotesTitle;
+  const noVotesDesc = rawSmashDict.noCommunityVotesDesc;
+  const noMatchesText = rawSmashDict.noCandidatesFound;
+  const votesWord = rawSmashDict.votesWord;
+  const candidatesWord = rawSmashDict.candidatesWord;
+  const percentSign = rawSmashDict.percentSign;
+
+  // Plain text options, like every other dropdown on the site; only the trigger carries an icon.
+  const genderOptions: DropdownOption<'all' | 'female' | 'male' | 'monster_other'>[] = [
+    { value: 'all', label: allGendersLabel },
+    { value: 'female', label: femaleOnlyLabel },
+    { value: 'male', label: maleOnlyLabel },
+    { value: 'monster_other', label: monstersLabel },
+  ];
+
+  const sortOptions: DropdownOption<'smash_rate' | 'total_votes' | 'smash_count'>[] = [
+    { value: 'smash_rate', label: sortSmashRateLabel },
+    { value: 'total_votes', label: sortTotalVotesLabel },
+    { value: 'smash_count', label: sortMostSmashesLabel },
+  ];
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="5xl"
+      title={title}
+      className="h-modal-panel max-h-212.5 min-h-120"
+      bodyClassName="flex flex-col"
+    >
+      {/* SINGLE COMPACT FILTER & SEARCH TOOLBAR */}
+      <div className="px-3 pb-3 pt-2 sm:p-4 bg-bg-elevated border-b border-border-color shrink-0 space-y-2">
+        {editionName && (
+          <p className="truncate text-center type-strong text-text-muted">{editionName}</p>
+        )}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+          {/* 1. Search Bar + View Mode on mobile */}
+          <div className="flex items-center gap-2 w-full sm:w-auto sm:flex-1">
+            <div className="relative flex-1 min-w-0">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 icon-sm text-text-muted" aria-hidden="true" />
+              <Input
+                fieldSize="sm"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={dict.filters.searchPlaceholder}
+                aria-label={searchPlaceholder}
+                className="pl-9 pr-8"
+              />
+              {searchQuery && (
+                <Button
+                  variant="ghost" size="xs" icon
+                  onClick={() => setSearchQuery('')}
+                  aria-label={dict.filters.clearSearch}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2"
+                >
+                  <X />
+                </Button>
+              )}
+            </div>
+
+            {/* Mobile View Mode Toggle */}
+            <div className="sm:hidden shrink-0">
+              <Tooltip variant="action"
+                title={viewMode === 'flat' ? groupByTierLabel : rankedListLabel}
+                description={
+                  viewMode === 'flat'
+                    ? (rawSmashDict.tooltips.groupByTierDesc)
+                    : (rawSmashDict.tooltips.rankedListDesc)
+                }
+                placement="bottom"
+              >
+                <Button
+                  variant={viewMode === 'grouped' ? 'soft' : 'secondary'} size="sm" icon
+                  onClick={() => setViewMode(viewMode === 'flat' ? 'grouped' : 'flat')}
+                  aria-label={viewMode === 'flat' ? groupByTierLabel : rankedListLabel}
+                  className="h-9 w-9"
+                >
+                  <Layers className="icon-sm" />
+                </Button>
+              </Tooltip>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+            {/* 2. Custom Gender Dropdown */}
+            <CustomDropdown<'all' | 'female' | 'male' | 'monster_other'>
+              value={genderFilter}
+              onChange={setGenderFilter}
+              options={genderOptions}
+              icon={<User className="icon-sm" />}
+              ariaLabel={allGendersLabel}
+              minWidthClass="min-w-42.5"
+              className="w-full sm:w-auto"
+              buttonClassName="w-full justify-between sm:w-auto"
+            />
+
+            {/* 3. Custom Sort Dropdown */}
+            <CustomDropdown<'smash_rate' | 'total_votes' | 'smash_count'>
+              value={sortBy}
+              onChange={setSortBy}
+              options={sortOptions}
+              icon={<ArrowDownUp className="icon-sm" />}
+              ariaLabel={sortSmashRateLabel}
+              minWidthClass="min-w-40"
+              align="right"
+              className="w-full sm:w-auto"
+              buttonClassName="w-full justify-between sm:w-auto"
+            />
+
+            {/* 4. Desktop View Mode Toggle */}
+            <div className="hidden sm:block shrink-0">
+              <Tooltip variant="action"
+                title={viewMode === 'flat' ? groupByTierLabel : rankedListLabel}
+                description={
+                  viewMode === 'flat'
+                    ? (rawSmashDict.tooltips.groupByTierDesc)
+                    : (rawSmashDict.tooltips.rankedListDesc)
+                }
+                placement="bottom"
+              >
+                <Button
+                  variant={viewMode === 'grouped' ? 'soft' : 'secondary'} size="sm" icon
+                  onClick={() => setViewMode(viewMode === 'flat' ? 'grouped' : 'flat')}
+                  aria-label={viewMode === 'flat' ? groupByTierLabel : rankedListLabel}
+                  className="h-9 w-9"
+                >
+                  <Layers className="icon-md" />
+                </Button>
+              </Tooltip>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Leaderboard Content with Smooth PC Drag-to-Scroll & Grab Physics */}
+      <div
+        ref={scrollContainerRef}
+        // Grab-to-scroll for mice; keyboard and touch scroll the list natively.
+        role="presentation"
+        onScroll={handleScroll}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+        className={`flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 custom-scrollbar transition-all ${
+          isGrabbing ? 'cursor-grabbing select-none' : 'cursor-grab'
+        }`}
+      >
+        {totalCommunityVotes === 0 && !searchQuery.trim() ? (
+          <div className="flex flex-col items-center justify-center py-16 text-center space-y-3.5">
+            <IconTile tone="red" size="lg" aria-hidden="true">
+              <HeartIcon className="h-8 w-8 text-accent-red animate-pulse" />
+            </IconTile>
+            <div className="space-y-1.5 max-w-md">
+              <h3 className="text-lg font-black text-text-primary">{noVotesTitle}</h3>
+              <p className="text-xs sm:text-sm text-text-muted">
+                {noVotesDesc}
+              </p>
+            </div>
+          </div>
+        ) : filteredItems.length === 0 ? (
+          <div className="py-16 text-center text-xs sm:text-sm text-text-muted">
+            {noMatchesText}
+          </div>
+        ) : viewMode === 'grouped' ? (
+          (Object.keys(tierMetadata) as TierKey[]).map((tKey) => {
+            const tierList = groupedByTier[tKey];
+            if (tierList.length === 0) return null;
+            const meta = tierMetadata[tKey];
+
+            return (
+              <div key={tKey} className="space-y-2.5">
+                <div className={`flex items-center justify-between px-4 py-2 rounded-card border ${meta.style}`}>
+                  <div className="flex items-center gap-2">
+                    {meta.icon}
+                    <span className="font-black text-xs sm:text-sm uppercase tracking-wider">{meta.name}</span>
+                    <span className="type-caption opacity-85">({meta.range})</span>
+                  </div>
+                  <span className="type-strong">
+                    {tierList.length} {candidatesWord}
+                  </span>
+                </div>
+
+                <ul className="space-y-2.5 pl-1">
+                  {tierList.map((item, idx) => {
+                    const itemSlug = item.slug || item.character_slug || '';
+                    const totalVotes = item.total_votes ?? item.stat?.total_votes ?? 0;
+                    const smashRate = item.smash_rate ?? item.stat?.smash_rate ?? 0;
+                    const tierKey = getItemTierKey(smashRate, totalVotes);
+                    const tier = tierKey ? tierMetadata[tierKey] : null;
+
+                    return (
+                      <li key={itemSlug}>
+                        <CandidateRow
+                          item={item}
+                          index={idx}
+                          isTop3={false}
+                          hasUserSmashed={userVotedSet.has(itemSlug)}
+                          tier={tier}
+                          locale={locale}
+                          backendBase={backendBase}
+                          rawSmashDict={rawSmashDict}
+                          survivorLabel={dict.characterDetail.roleSurvivor}
+                          killerLabel={dict.characterDetail.roleKiller}
+                          unratedLabel={unratedLabel}
+                          noVotesDesc={noVotesDesc}
+                          percentSign={percentSign}
+                          votesWord={votesWord}
+                          onSelectCharacter={onSelectCharacter}
+                          onDragStateCheck={checkDragState}
+                          onMouseDownCheck={checkMouseDown}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })
+        ) : (
+          <ul className="space-y-2.5">
+            {filteredItems.slice(0, visibleCount).map((item, index) => {
+              const itemSlug = item.slug || item.character_slug || '';
+              const totalVotes = item.total_votes ?? item.stat?.total_votes ?? 0;
+              const smashRate = item.smash_rate ?? item.stat?.smash_rate ?? 0;
+              const isTop3 = index < 3 && !searchQuery;
+              const tierKey = getItemTierKey(smashRate, totalVotes);
+              const tier = tierKey ? tierMetadata[tierKey] : null;
+
+              return (
+                <li key={itemSlug}>
+                  <CandidateRow
+                    item={item}
+                    index={index}
+                    isTop3={isTop3}
+                    hasUserSmashed={userVotedSet.has(itemSlug)}
+                    tier={tier}
+                    locale={locale}
+                    backendBase={backendBase}
+                    rawSmashDict={rawSmashDict}
+                    survivorLabel={dict.characterDetail.roleSurvivor}
+                    killerLabel={dict.characterDetail.roleKiller}
+                    unratedLabel={unratedLabel}
+                    noVotesDesc={noVotesDesc}
+                    percentSign={percentSign}
+                    votesWord={votesWord}
+                    onSelectCharacter={onSelectCharacter}
+                    onDragStateCheck={checkDragState}
+                    onMouseDownCheck={checkMouseDown}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </Modal>
+  );
+};
+
+export default SmashLeaderboardModal;

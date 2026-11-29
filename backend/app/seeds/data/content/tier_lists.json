@@ -1,0 +1,154 @@
+{
+  "version": "3.0",
+  "exported_at": "2026-09-26T00:00:00+00:00",
+  "source": "LemonDBD",
+  "target": "tier_lists",
+  "count": 5,
+  "tier_lists": [
+    {
+      "id": 1,
+      "slug": "survivor-perks",
+      "kind": "survivor_perks",
+      "title": "Survivor Perks",
+      "description": "Second-chance crutches or useless dead weight. Rank the perks that keep your ass off the hook.",
+      "translations": {
+        "de": {
+          "title": "Überlebenden-Perks",
+          "description": "Second-Chance-Crutches oder nutzloser Ballast? Bewerte die Perks, die deinen Arsch vor dem Haken retten."
+        },
+        "es": {
+          "title": "Perks de superviviente",
+          "description": "¿Muletas de segunda oportunidad o peso muerto inútil? Clasifica los perks que te salvan el culo del gancho."
+        },
+        "ja": {
+          "title": "サバイバーのパーク",
+          "description": "命拾いの救済パークか、役に立たないお荷物パークか。フック送りを拒否るためのパークを格付けしろ。"
+        },
+        "pl": {
+          "title": "Perki ocalałych",
+          "description": "Crutche na drugą szansę czy bezużyteczny balast? Oceń perki, które ratują ci dupę przed zawiśnięciem na haku."
+        }
+      },
+      "cover_image_url": "/static/tier-lists/banner_survivor_perks.webp",
+      "is_featured": true,
+      "is_active": true,
+      "sort_order": 10
+    },
+    {
+      "id": 2,
+      "slug": "killer-perks",
+      "kind": "killer_perks",
+      "title": "Killer Perks",
+      "description": "Sweaty gen-kick slowdown or weak niche perks that get you teabagged at the exit gate. Rank the meta.",
+      "translations": {
+        "de": {
+          "title": "Killer-Perks",
+          "description": "Verschwitzter Gen-Kick-Slowdown oder schwache Nischen-Perks, für die du am Exit-Gate geteabaggt wirst? Bewerte die Meta."
+        },
+        "es": {
+          "title": "Perks de asesino",
+          "description": "¿Slowdown tryhard de patear motores o perks débiles y de nicho para que te hagan teabag en la puerta de salida? Clasifica el meta."
+        },
+        "ja": {
+          "title": "キラーのパーク",
+          "description": "ガチガチの遅延構成か、脱出ゲート前で屈伸煽りを食らうニッチで弱いパークか。キラーのメタを格付けしろ。"
+        },
+        "pl": {
+          "title": "Perki zabójców",
+          "description": "Spocony gen-kick i slowdown czy niszowe, słabe perki, za które zteabagują cię w bramie? Oceń zabójczą metę."
+        }
+      },
+      "cover_image_url": "/static/tier-lists/banner_killer_perks.webp",
+      "is_featured": true,
+      "is_active": true,
+      "sort_order": 20
+    },
+    {
+      "id": 3,
+      "slug": "survivors",
+      "kind": "survivors",
+      "title": "Survivors",
+      "description": "Loop gods or crouching deadweight. Rank the Entity’s meat sacks from clutch masters to free hooks.",
+      "translations": {
+        "de": {
+          "title": "Überlebende",
+          "description": "Loop-Götter oder feige Buschhocker? Bewerte die Fleischsäcke des Entitus – von Clutch-Kings bis zu Free-Hooks."
+        },
+        "es": {
+          "title": "Supervivientes",
+          "description": "¿Dioses del loop o arbustos inútiles? Clasifica a los sacos de carne del Ente: de maestros del clutch a cuelgues regalados."
+        },
+        "ja": {
+          "title": "サバイバー",
+          "description": "チェイスの神か、隠密しかしない寄生虫か。クラッチを決める英雄からカモの肉塊まで、生贄どもを格付けしろ。"
+        },
+        "pl": {
+          "title": "Ocaleni",
+          "description": "Bogowie looperki czy zadekowane w krzakach warzywa? Oceń survów – od clutchowych kotów po darmowe haki."
+        }
+      },
+      "cover_image_url": "/static/tier-lists/banner_survivors.webp",
+      "is_featured": true,
+      "is_active": true,
+      "sort_order": 30
+    },
+    {
+      "id": 4,
+      "slug": "killers",
+      "kind": "killers",
+      "title": "Killers",
+      "description": "Oppressive 4K sweatlords or bullied M1 clowns eating flashlights. Rank the killers from living nightmares to free escapes.",
+      "translations": {
+        "de": {
+          "title": "Killer",
+          "description": "Gnadenlose 4K-Sweatlords oder gemobbte M1-Clowns, die Taschenlampen fressen? Bewerte die Killer vom Albtraum bis zum Free-Escape."
+        },
+        "es": {
+          "title": "Asesinos",
+          "description": "¿Sweatlords implacables del 4K o payasos M1 humillados a clicks de linterna? Clasifica a los asesinos de pesadillas a escape regalado."
+        },
+        "ja": {
+          "title": "キラー",
+          "description": "無慈悲な4K殲滅マシーンか、ライト連打に泣くお散歩M1キラーか。純粋な悪夢から接待枠まで格付けしろ。"
+        },
+        "pl": {
+          "title": "Zabójcy",
+          "description": "Tryhardzi od bezlitosnego 4K czy popychadła M1 klikane latarkami w pysk? Oceń killerów od żywych koszmarów po darmowy escape."
+        }
+      },
+      "cover_image_url": "/static/tier-lists/banner_killers.webp",
+      "is_featured": true,
+      "is_active": true,
+      "sort_order": 40
+    },
+    {
+      "id": 5,
+      "slug": "maps",
+      "kind": "maps",
+      "title": "Maps",
+      "description": "God-pallet playgrounds or suffocating dead zones. Rank the maps that make you want to smash Alt+F4 on the loading screen.",
+      "translations": {
+        "de": {
+          "title": "Maps",
+          "description": "God-Pallet-Paradies oder abgefuckte Dead-Zones? Bewerte die Maps, bei denen du schon im Ladebildschirm Alt+F4 reinhämmern willst."
+        },
+        "es": {
+          "title": "Mapas",
+          "description": "¿Paraísos de god pallets o ratoneras llenas de dead zones? Clasifica los mapas que te hacen querer tirar de Alt+F4 ya en la puta pantalla de carga."
+        },
+        "ja": {
+          "title": "マップ",
+          "description": "強板だらけの天国か、逃げ場ゼロの窒息デッドゾーンか。ロード画面の時点でAlt+F4を叩き込みたくなるクソマップを格付けしろ。"
+        },
+        "pl": {
+          "title": "Mapy",
+          "description": "Eldorado god-palet czy zasyfione dead-zone'ami rzeźnie? Oceń mapy, na których masz ochotę jebnąć Alt+F4 już na ekranie ładowania."
+        }
+      },
+      "cover_image_url": "/static/tier-lists/banner_maps.webp",
+      "is_featured": true,
+      "is_active": true,
+      "sort_order": 50
+    }
+  ]
+}

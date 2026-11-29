@@ -1,34 +1,105 @@
-import React from 'react';
-import Link from 'next/link';
-import { ArrowLeft, BookOpen } from 'lucide-react';
+'use client';
+// frontend/src/components/streaks/PageStreakBoard.tsx
+import React, { useCallback, useEffect, useState } from 'react';
+import { RotateCcw } from 'lucide-react';
+import { ConfirmModal } from '@/components/common/ConfirmModal';
 import { PageStreakRoster } from './page-streak/PageStreakRoster';
+import { reportAbandonAllKillers } from './challengeTracking';
+import { abandonAllRuns, fetchRoster } from '@/services/pageStreakApi';
+import type { RosterEntry } from '@/types/pageStreak';
+import { useAuth } from '@/context/AuthContext';
+import { useDictionary } from '@/context/DictionaryContext';
 
+import { Button } from '@/components/common/Button';
 interface PageStreakBoardProps {
   locale: string;
 }
 
-export const PageStreakBoard: React.FC<PageStreakBoardProps> = ({ locale }) => (
-  <div>
-    <Link
-      href={`/${locale}/streaks/killer`}
-      className="inline-flex items-center gap-1.5 rounded text-xs font-bold text-slate-500 transition-colors hover:text-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500"
-    >
-      <ArrowLeft className="h-3.5 w-3.5" />
-      <span>Back to killer streaks</span>
-    </Link>
+export const PageStreakBoard: React.FC<PageStreakBoardProps> = ({ locale }) => {
+  const dict = useDictionary();
+  const { token } = useAuth();
+  const [roster, setRoster] = useState<RosterEntry[]>([]);
+  // Loading until the first roster for this session has arrived (a retry shows as loading too).
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const [reloading, setReloading] = useState(false);
+  const loading = reloading || !token || loadedFor !== token;
+  const [error, setError] = useState<string | null>(null);
+  const [confirmingAbandonAll, setConfirmingAbandonAll] = useState(false);
+  const [abandoningAll, setAbandoningAll] = useState(false);
 
-    <div className="mt-4 mb-6 flex items-center gap-3">
-      <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-500/20 bg-slate-900/60">
-        <BookOpen className="h-5 w-5 text-orange-400" />
+  /** Fetches the roster; its state is set in the promise callbacks only. */
+  const fetchInto = useCallback(
+    (sessionToken: string) =>
+      fetchRoster(sessionToken).then(
+        ({ roster: fetchedRoster }) => {
+          setRoster(fetchedRoster);
+          setError(null);
+        },
+        (err: unknown) => setError(err instanceof Error ? err.message : 'Could not load the roster')
+      ),
+    []
+  );
+
+  const load = useCallback(async () => {
+    if (!token) return;
+    setReloading(true);
+    setError(null);
+    try {
+      await fetchInto(token);
+    } finally {
+      setReloading(false);
+    }
+  }, [token, fetchInto]);
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    void fetchInto(token).finally(() => !cancelled && setLoadedFor(token));
+    return () => {
+      cancelled = true;
+    };
+  }, [token, fetchInto]);
+
+  const handleAbandonAll = async () => {
+    if (!token) return;
+    setAbandoningAll(true);
+    try {
+      await abandonAllRuns(token);
+      reportAbandonAllKillers(roster);
+      setConfirmingAbandonAll(false);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not abandon the runs');
+    } finally {
+      setAbandoningAll(false);
+    }
+  };
+
+  return (
+    <div>
+      <div className="mb-6 flex justify-end">
+        <Button
+          type="button"
+          onClick={() => setConfirmingAbandonAll(true)}
+          variant="secondary" size="sm"
+        >
+          <RotateCcw />
+          {dict.streaks.abandonAllRuns}
+        </Button>
       </div>
-      <div>
-        <h2 className="text-lg font-extrabold tracking-wide text-slate-100">Page streak</h2>
-        <p className="text-xs text-slate-500">
-          Pick a killer. Win a round using perks from page 1, then move to page 2, and keep going through every page.
-        </p>
-      </div>
+
+      <ConfirmModal
+        open={confirmingAbandonAll}
+        title={dict.streaks.abandonAllRunsTitle}
+        message={dict.streaks.abandonAllRunsPrompt}
+        confirmLabel={dict.streaks.abandonConfirm}
+        size="sm"
+        busy={abandoningAll}
+        onConfirm={() => { void handleAbandonAll(); }}
+        onCancel={() => setConfirmingAbandonAll(false)}
+      />
+
+      <PageStreakRoster locale={locale} roster={roster} loading={loading} error={error} onRetry={() => { void load(); }} />
     </div>
-
-    <PageStreakRoster locale={locale} />
-  </div>
-);
+  );
+};

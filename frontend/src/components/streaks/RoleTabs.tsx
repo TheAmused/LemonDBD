@@ -1,41 +1,77 @@
 'use client';
+// frontend/src/components/streaks/RoleTabs.tsx
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Shield, Skull } from 'lucide-react';
+import { saveStreakRole, type StreakRole } from '@/utils/streakDifficultyPrefs';
+import { useDictionary } from "@/context/DictionaryContext";
 
 interface RoleTabsProps {
   locale: string;
 }
 
-const TABS = [
-  { id: 'survivor', label: 'Survivor', icon: Shield, active: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' },
-  { id: 'killer', label: 'Killer', icon: Skull, active: 'bg-rose-500/10 text-rose-400 border-rose-500/30' },
-];
+const ROLE_IDS: readonly StreakRole[] = ['survivor', 'killer', 'challenge'];
+
+interface RoleTabOption {
+  value: StreakRole;
+  href: string;
+  label: string;
+  activeClassName: string;
+}
 
 export const RoleTabs: React.FC<RoleTabsProps> = ({ locale }) => {
+  const dict = useDictionary();
   const pathname = usePathname();
 
-  return (
-    <nav aria-label="Streak Role Tabs" className="flex items-center gap-2">
-      {TABS.map((tab) => {
-        const Icon = tab.icon;
-        const isActive = pathname?.startsWith(`/${locale}/streaks/${tab.id}`) ?? false;
+  const matchedRole = ROLE_IDS.find((id) => pathname?.startsWith(`/${locale}/streaks/${id}`));
+  const activeRole: StreakRole = matchedRole ?? 'survivor';
 
+  // Remembered so the bare /streaks entry reopens the tab last used.
+  useEffect(() => {
+    if (matchedRole) saveStreakRole(matchedRole);
+  }, [matchedRole]);
+
+  const survivorLabel = dict.characterDetail.roleSurvivor;
+  const killerLabel = dict.characterDetail.roleKiller;
+
+  const options: readonly RoleTabOption[] = [
+    {
+      value: 'survivor',
+      href: `/${locale}/streaks/survivor`,
+      label: survivorLabel,
+      activeClassName: 'bg-accent-green border-accent-green text-text-inverted',
+    },
+    {
+      value: 'killer',
+      href: `/${locale}/streaks/killer`,
+      label: killerLabel,
+      activeClassName: 'bg-accent-red border-accent-red text-text-inverted',
+    },
+    {
+      value: 'challenge',
+      href: `/${locale}/streaks/challenge`,
+      label: `${survivorLabel}/${killerLabel}`,
+      activeClassName: 'bg-amber-fill border-accent-amber text-on-amber-fill',
+    },
+  ];
+
+  return (
+    <nav aria-label={dict.streaks.streakRoleTabs} className="flex flex-wrap items-center gap-2">
+      {options.map((opt) => {
+        const isActive = opt.value === activeRole;
         return (
           <Link
-            key={tab.id}
-            href={`/${locale}/streaks/${tab.id}`}
+            key={opt.value}
+            href={opt.href}
             aria-current={isActive ? 'page' : undefined}
-            className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+            className={`flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-control border px-3 sm:px-4 py-2 sm:py-2.5 pointer-coarse:min-h-11 text-mini sm:text-xs font-black shadow-sm transition-colors cursor-pointer ${
               isActive
-                ? tab.active
-                : 'border-slate-800 text-slate-400 hover:border-slate-700 hover:bg-slate-900/60 hover:text-slate-200'
+                ? opt.activeClassName
+                : 'border-border-color bg-bg-elevated text-text-secondary hover:text-text-primary hover:border-text-secondary'
             }`}
           >
-            <Icon className="h-3.5 w-3.5" />
-            <span>{tab.label}</span>
+            <span>{opt.label}</span>
           </Link>
         );
       })}

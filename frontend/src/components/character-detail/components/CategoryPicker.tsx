@@ -1,0 +1,117 @@
+// frontend/src/components/character-detail/components/CategoryPicker.tsx
+'use client';
+
+import React, { useRef, useState } from 'react';
+import { Check, ChevronDown } from 'lucide-react';
+import { Popover, popoverTriggerProps } from '@/components/common/Popover';
+import { MenuItem } from '@/components/common/MenuItem';
+import { Button } from '@/components/common/Button';
+import { cn } from '@/utils/cn';
+
+export interface CategoryPickerOption {
+  key: string;
+  label: string;
+  icon: React.ElementType;
+  desc?: string;
+}
+
+interface CategoryPickerProps {
+  categories: CategoryPickerOption[];
+  selectedKey: string;
+  onSelect: (key: string) => void;
+  ariaLabel: string;
+  accent: 'green' | 'red';
+  className?: string;
+}
+
+const ACCENT_CLASSES: Record<'green' | 'red', { text: string; bg: string; border: string }> = {
+  green: { text: 'text-accent-green', bg: 'bg-accent-green/15', border: 'border-accent-green/50' },
+  red: { text: 'text-accent-red', bg: 'bg-accent-red/15', border: 'border-accent-red/50' },
+};
+
+/** Cap on the menu height; taller lists scroll inside it. */
+const MAX_MENU_HEIGHT_PX = 288;
+const GAP_PX = 6;
+const VIEWPORT_MARGIN_PX = 12;
+
+/**
+ * Mobile-only replacement for a wrapping/scrolling category tab strip.
+ * Renders as a single-line button that opens a dropdown listbox, so the
+ * number of categories never affects the height of the row it sits in.
+ * Opens upward instead of downward when there isn't enough room below in
+ * the viewport (these pickers tend to sit low on long character pages).
+ *
+ * The dropdown itself is rendered through a portal into document.body and
+ * positioned with `position: fixed`, not nested inside this component's own
+ * DOM position. It has to be immune to `overflow: hidden` on ANY ancestor —
+ * this has already broken twice from two different unrelated ancestors
+ * (a collapse-animation wrapper, then a rounded-card wrapper) adding
+ * overflow-hidden for their own reasons with no idea a dropdown lived
+ * inside them. A portal makes that whole class of bug structurally
+ * impossible instead of something to keep patching per-ancestor.
+ */
+export const CategoryPicker: React.FC<CategoryPickerProps> = ({
+  categories,
+  selectedKey,
+  onSelect,
+  ariaLabel,
+  accent,
+  className = '',
+}) => {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const accentClasses = ACCENT_CLASSES[accent];
+
+  const selected = categories.find((c) => c.key === selectedKey) || categories[0];
+  if (!selected) return null;
+  const SelectedIcon = selected.icon;
+
+  return (
+    <div ref={rootRef} className={`relative ${className}`}>
+      <Button
+        variant="secondary"
+        size="sm"
+        {...popoverTriggerProps(open, false)}
+        aria-label={ariaLabel}
+        onClick={() => setOpen((o) => !o)}
+        className={cn('w-full justify-between', open && `${accentClasses.border} ${accentClasses.text}`)}
+      >
+        <span className="flex items-center gap-2 min-w-0">
+          <SelectedIcon className={`icon-md shrink-0 ${accentClasses.text}`} aria-hidden="true" />
+          <span className="truncate">{selected.label}</span>
+        </span>
+        <ChevronDown className={`icon-md shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </Button>
+
+      <Popover
+        open={open}
+        anchorRef={rootRef}
+        onClose={() => setOpen(false)}
+        matchWidth
+        gap={GAP_PX}
+        viewportMargin={VIEWPORT_MARGIN_PX}
+        maxHeight={MAX_MENU_HEIGHT_PX}
+        animate={false}
+        className="rounded-card border border-border-color bg-bg-surface shadow-xl"
+      >
+          {categories.map((cat) => {
+            const Icon = cat.icon;
+            const isSelected = cat.key === selectedKey;
+            return (
+              <MenuItem selected={isSelected} tone={accent} flush
+                key={cat.key}
+                onClick={() => {
+                  onSelect(cat.key);
+                  setOpen(false);
+                }}
+              >
+                <Icon className="icon-md shrink-0" aria-hidden="true" />
+                <span className="flex-1 min-w-0 truncate">{cat.label}</span>
+                {isSelected && <Check className="icon-sm shrink-0" aria-hidden="true" />}
+              </MenuItem>
+            );
+          })}
+      </Popover>
+    </div>
+  );
+};

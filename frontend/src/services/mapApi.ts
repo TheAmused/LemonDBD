@@ -1,38 +1,60 @@
-import { MapRealm } from '@/types/map';
+// frontend/src/services/mapApi.ts
+import type { MapLayout, MapRealm, Realm } from '@/types/map';
+import { CATALOG_TTL_MS, catalogKey, fetchCached, fetchJson } from '@/services/dataCache';
 
-const getApiBase = () => {
-  const envUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (!envUrl) return 'http://localhost:5000/api/v1';
-  if (envUrl.includes('/api/v1')) return envUrl;
-  return `${envUrl.replace(/\/$/, '')}/api/v1`;
-};
+/** The map source every page loads (`map_sources.code`): LemonDBD's own drawn maps. */
+export const MAP_SOURCE = 'lemondbd';
 
-const API_BASE = getApiBase();
+/*
+ * Map data is static between patches, and the explorer re-requested all of it
+ * every time the page mounted. Routing these reads through the shared cache
+ * makes a return visit instant, while concurrent callers collapse onto a
+ * single request.
+ *
+ * Both reads use the catalog window rather than the default one: /maps is one
+ * of the endpoints the backend now ETags, so the rare request that does escape
+ * the window comes back as a 304 rather than the full realm payload.
+ *
+ * `lang` is part of the key, not just the query string. The two windows are
+ * independent -- a language switch has to miss the *client* cache as well, or
+ * the previous locale's copy keeps being served from memory for the next half
+ * hour without a request ever being made for the ETag to answer.
+ */
 
-export async function fetchMaps(realm?: string, search?: string, source?: string): Promise<{ maps: MapRealm[] }> {
-  const params = new URLSearchParams();
-  if (realm) params.append('realm', realm);
-  if (search) params.append('search', search);
-  if (source) params.append('source', source);
-
-  const url = `${API_BASE}/maps?${params.toString()}`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('Failed to fetch maps');
-  return res.json();
+/** Exported so callers can read the cache synchronously before rendering. */
+export function mapsCacheKey(
+  search?: string,
+  source?: string,
+  realm?: string,
+  lang?: string
+): string {
+  return catalogKey('maps', { realm, search, source, lang });
 }
 
-export async function fetchMapDetail(
-  mapId: string,
-  seed?: string,
-  floor?: number
-): Promise<{ map: MapRealm }> {
-  const params = new URLSearchParams();
-  if (seed) params.append('seed', seed);
-  if (floor !== undefined) params.append('floor', floor.toString());
+export function realmsCacheKey(lang?: string): string {
+  return catalogKey('maps/realms', { lang });
+}
 
-  const queryString = params.toString();
-  const url = `${API_BASE}/maps/${mapId}${queryString ? `?${queryString}` : ''}`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('Failed to fetch map detail');
-  return res.json();
+export async function fetchMaps(
+  realm?: string,
+  search?: string,
+  source?: string,
+  lang?: string
+): Promise<{ maps: MapRealm[] }> {
+  const url = mapsCacheKey(search, source, realm, lang);
+  return fetchCached(url, () => fetchJson<{ maps: MapRealm[] }>(url), { ttlMs: CATALOG_TTL_MS });
+}
+
+export async function fetchRealms(lang?: string): Promise<{ realms: Realm[] }> {
+  const url = realmsCacheKey(lang);
+  return fetchCached(url, () => fetchJson<{ realms: Realm[] }>(url), { ttlMs: CATALOG_TTL_MS });
+}
+
+/** The to-scale layout of one map. `GET /maps` leaves it out, so whatever draws on it asks for it by map. */
+export function mapLayoutCacheKey(mapId: number): string {
+  return catalogKey(`maps/${mapId}/layout`);
+}
+
+export async function fetchMapLayout(mapId: number): Promise<{ map_id: number; version: number; layout: MapLayout }> {
+  return fetchJson(mapLayoutCacheKey(mapId));
 }

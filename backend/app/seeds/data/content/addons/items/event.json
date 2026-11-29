@@ -1,0 +1,54 @@
+{
+  "version": "3.0",
+  "exported_at": "2026-09-10T12:16:35.206520+00:00",
+  "source": "LemonDBD",
+  "target": "item_addons",
+  "item_addons": [
+    {
+      "id": 14,
+      "name": "Broken Bulb",
+      "item_category_id": 1,
+      "description": "!! THIS ADD-ON IS NO LONGER AVAILABLE\nA damaged bulb that **causes** a spooky flickering effect.\n**Causes** the **Flashlight** to flicker.\n**Increases** the brightness of the Beam by **+15%**.\n**Increases** the duration of a successful Blind by **+30%**.\n**Increases** the spookiness.\nThe *Broken Bulb* is only available during Halloween Events.",
+      "icon_url": "https://deadbydaylight.wiki.gg/images/IconAddon_brokenBulb.png?ba269e",
+      "icon_local_path": "icons/addons/broken_bulb.webp",
+      "rarity": "Event",
+      "translations": {
+        "de": {
+          "name": "Defekte Glühbirne"
+        },
+        "es": {
+          "name": "Bombilla rota"
+        },
+        "ja": {
+          "name": "壊れた電球"
+        },
+        "pl": {
+          "name": "Uszkodzona żarówka"
+        }
+      }
+    },
+    {
+      "id": 36,
+      "name": "Refined Serum",
+      "item_category_id": 1,
+      "description": "!! THIS ADD-ON IS NO LONGER AVAILABLE\nSTOCKPILES MAY STILL BE USED IN **TRIALS**\n\"A refined version of the Putrid **Serum** that is mostly safe for human consumption.\nMostly.\"\nWhile healing yourself or another Survivor with the **Med-Kit**, press the `Secondary Action button` to trigger the following effect for **16 seconds**:\n**Increases** all Movement speeds by **+5%**.\nCreates a Blight trail behind the **affected** Survivor.\n*Refined Serum* consumes the **Med-Kit** after trigger its effect.\nThe *Refined Serum* is only available during Halloween Events.",
+      "icon_url": "https://deadbydaylight.wiki.gg/images/IconAddon_refinedSerum.png?bbd946",
+      "icon_local_path": "icons/addons/refined_serum.webp",
+      "rarity": "Event",
+      "translations": {
+        "de": {
+          "name": "Veredeltes Serum"
+        },
+        "es": {
+          "name": "Suero refinado"
+        },
+        "ja": {
+          "name": "精製された血清"
+        },
+        "pl": {
+          "name": "Dopracowane serum"
+        }
+      }
+    }
+  ]
+}

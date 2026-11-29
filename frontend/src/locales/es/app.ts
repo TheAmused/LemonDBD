@@ -1,0 +1,21 @@
+// frontend/src/locales/es/app.ts
+export default {
+  title: "LemonDBD",
+  perksVaultPageTitle: "LemonDBD - Bóveda de Habilidades de Dead by Daylight",
+  perkRandomizerPageTitle: "LemonDBD - Generador Aleatorio de Habilidades",
+  loadingPerks: "Cargando Bóveda de Habilidades...",
+  resetFilters: "Restablecer filtros",
+  adminPageTitle: "LemonDBD - Centro de Control de Administración",
+  achievementsPageTitle: "LemonDBD - Logros",
+  charactersPageTitle: "LemonDBD - Personajes y Enseñables",
+  resetPasswordPageTitle: "LemonDBD - Restablecer Contraseña",
+  smashOrPassPageTitle: "LemonDBD - Smash or Pass | Romance en Dead by Daylight",
+  streaksPageTitle: "LemonDBD - Desafíos y Rachas",
+  userPageTitle: "LemonDBD - Perfil de Usuario",
+  homePageTitle: "LemonDBD - Compañero de Dead by Daylight",
+  siteDescription: 'LemonDBD: la base de datos definitiva de Dead by Daylight, con aleatorizador de habilidades, explorador de mapas y compañero para jugadores.',
+  loading: "Cargando...",
+  notice: "Aviso",
+  loadingPerksSub: 'Sincronizando las ventajas de supervivientes y asesinos',
+  siteBannerDismiss: "Cerrar el aviso",
+} as const;

@@ -1,9 +1,12 @@
 # backend/tests/unit/smash/test_smash_api.py
 import time
+import uuid
 import pytest
 from flask import Flask
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.core.security import generate_token
+from app.models.smash_or_pass import Roster
 from app.routes.smash_or_pass import vote_rate_limiter
 from app.services.smash_or_pass_service import SmashOrPassService
 from tests.unit.smash.smash_api_support import create_user as _create_user, setup_smash_data  # noqa: F401 (autouse fixture)
@@ -48,6 +51,16 @@ class TestSmashOrPassAPI:
         assert canon_pl["description"] == "Oficjalne 100 postaci z mgły próby."
         assert "name_i18n_key" not in canon_pl
         assert "description_i18n_key" not in canon_pl
+
+    def test_hidden_roster_is_kept_but_not_listed(self, app: Flask, db_session: Session) -> None:
+        db_session.add(Roster(id=str(uuid.uuid4()), slug="canon_gemini", name="Fog Canon (Gemini)", is_active=False))
+        db_session.commit()
+
+        res = app.test_client().get("/api/v1/smash-or-pass/rosters?include_nsfw=true")
+
+        assert res.status_code == 200
+        assert "canon_gemini" not in {r["slug"] for r in res.get_json()["data"]}
+        assert db_session.scalar(select(Roster).where(Roster.slug == "canon_gemini")) is not None
 
     def test_get_roster_feed_success(self, app: Flask) -> None:
         client = app.test_client()

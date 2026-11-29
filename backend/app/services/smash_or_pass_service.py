@@ -17,6 +17,10 @@ from app.services.smash_or_pass.votes import SmashVotesMixin, _owner_conditions
 
 logger = logging.getLogger(__name__)
 
+#: Rosters a database may still hold (say, from an imported backup) that the roster list never offers.
+#: Their rows, entities and votes stay untouched.
+HIDDEN_ROSTER_SLUGS: frozenset[str] = frozenset({"canon_gemini"})
+
 #: `ENTITY_TEXT_FIELDS` from the seeder, in the order a seed file spells them.
 _ENTITY_PROFILE_TEXT_FIELDS = (
     "bio",
@@ -53,7 +57,7 @@ class SmashOrPassService(SmashVotesMixin, SmashRosterAdminMixin):
         direct link still resolves -- `is_nsfw` just isn't hidden from the
         response in that case, so the frontend can gate display on it there."""
         self.ensure_seeded()
-        stmt = select(Roster)
+        stmt = select(Roster).where(Roster.slug.not_in(HIDDEN_ROSTER_SLUGS))
         if active_only:
             stmt = stmt.where(Roster.is_active.is_(True))
         if not include_nsfw:

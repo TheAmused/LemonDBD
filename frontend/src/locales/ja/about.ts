@@ -1,12 +1,12 @@
 // frontend/src/locales/ja/about.ts
 export default {
   lastUpdatedLabel: "最終更新日",
-  lastUpdated: "2026年10月31日",
+  lastUpdated: "2026年11月29日",
   pageTitle: "LemonDBD - 私たちについて",
   who: {
     heading: "私たちについて",
     paragraphs: [
-      "<brand>LemonDBD</brand>は、2人の開発者<b>TheAmused</b>と<b>PabloPicasso</b>、つまり<brand>LemonTeam</brand>が作っています。",
+      "<brand>LemonDBD</brand>は、2人の開発者<b>TheAmused</b>と<b>PabloPicasso</b>、つまり<brand>LemonalTeam</brand>が作っています。",
       "私たちは「<i>Portrait of a Murder</i>」チャプターが登場した2021年に<i>Dead by Daylight</i>を始め(<i>アーティスト</i>と<i>ジョナ・ヴァスケス</i>)、それ以来の大ファンです。",
       "<b>TheAmused</b>は<i>Meghead</i>で、<b>PabloPicasso</b>は<i>キラー</i>で遊ぶのが好きです。",
     ],

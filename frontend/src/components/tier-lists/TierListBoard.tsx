@@ -33,6 +33,7 @@ import { formatMessage } from '@/utils/i18nFormat';
 import { cn } from '@/utils/cn';
 import { useBoardFit } from './useBoardFit';
 import type { BoardScale } from '@/utils/tierLists/fit';
+import { useFinePointer } from '@/hooks/useFinePointer';
 import { useDictionary } from "@/context/DictionaryContext";
 
 interface TierListBoardProps {
@@ -133,9 +134,12 @@ export function TierListBoard({
     scale,
   });
   const namesShown = showNames && !fit?.namesHidden;
+  // Phones and tablets pin the pool to the bottom of the screen as a sideways tray; computers do not.
+  const touchTray = !useFinePointer();
   const fitStyle = fit
     ? ({
-        minHeight: fit.fitMode ? undefined : 'calc(100dvh - 10.5rem)',
+        // The tray sits at the bottom of the screen even under a short board.
+        minHeight: fit.fitMode || !touchTray ? undefined : 'calc(100dvh - 10.5rem)',
         '--tile': `${fit.tile}px`,
         '--tile-w': `${fit.tileWidth}px`,
         '--tile-gap': `${fit.gap}px`,
@@ -325,7 +329,7 @@ export function TierListBoard({
       >
         <div
           className={cn(
-            'flex flex-1 flex-col gap-2 w-full group-data-[fit]/board:gap-(--row-gap)!'
+            'flex grow shrink-0 flex-col gap-2 w-full group-data-[fit]/board:gap-(--row-gap)!'
           )}
         >
           {tiers.map((tier) => (
@@ -359,6 +363,7 @@ export function TierListBoard({
           emptyLabel={poolEmptyLabel}
           collapsed={poolCollapsed}
           onCollapsedChange={setPoolCollapsed}
+          tray={touchTray}
         />
         )}
 

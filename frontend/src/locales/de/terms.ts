@@ -4,13 +4,13 @@ export default {
   heading: "Nutzungsbedingungen",
   tagline: "Die Bedingungen, zu denen die Website von LemonDBD und unser Discord-Server angeboten werden.",
   lastUpdatedLabel: "Zuletzt aktualisiert",
-  lastUpdated: "15. Oktober 2026",
+  lastUpdated: "29. November 2026",
   translationNotice: "Falls die übersetzten Fassungen dieser Seite von der englischen abweichen, gilt die englische Fassung.",
   tldrLabel: "Kurz gesagt",
   tldrNotice: "Die Kurz-gesagt-Zeilen und die Zusammenfassung sind nur eine Lesehilfe. Rechtlich verbindlich ist nur der vollständige Text darunter, und wenn sie abweichen, gilt der vollständige Text.",
   summaryHeading: "Zusammenfassung",
   summary: [
-    "LemonDBD ist ein kostenloses, inoffizielles Fanprojekt, betrieben von LemonTeam.",
+    "LemonDBD ist ein kostenloses, inoffizielles Fanprojekt, betrieben von LemonalTeam.",
     "Für ein Konto musst du mindestens 18 Jahre alt sein und die Regeln einhalten.",
     "Du behältst die Rechte an dem, was du hochlädst, und erlaubst uns, es zu speichern und anzuzeigen, damit die Seite funktioniert.",
     "Alles, was du teilst oder exportierst, trägt deine Konto-Markierung und kann gemeldet und gesperrt werden.",
@@ -21,9 +21,9 @@ export default {
   sections: {
     about: {
       heading: "Wer wir sind und was diese Bedingungen umfassen",
-      tldr: "LemonTeam betreibt LemonDBD. Diese Bedingungen sind die Vereinbarung zwischen dir und uns.",
+      tldr: "LemonalTeam betreibt LemonDBD. Diese Bedingungen sind die Vereinbarung zwischen dir und uns.",
       paragraphs: [
-        "<brand>LemonDBD</brand> ist eine inoffizielle Fan-Website zu <i>Dead by Daylight</i> (die „Seite“), betrieben von <brand>LemonTeam</brand> („wir“, „uns“). Wir betreiben außerdem einen zugehörigen Discord-Server (den „Server“). Du erreichst uns unter [{contactEmail}](mailto:{contactEmail}).",
+        "<brand>LemonDBD</brand> ist eine inoffizielle Fan-Website zu <i>Dead by Daylight</i> (die „Seite“), betrieben von <brand>LemonalTeam</brand> („wir“, „uns“). Wir betreiben außerdem einen zugehörigen Discord-Server (den „Server“). Du erreichst uns unter [{contactEmail}](mailto:{contactEmail}).",
         "Diese Nutzungsbedingungen (die „Bedingungen“) regeln deinen Zugang zur Seite und zum Server sowie deren Nutzung. Sie gelten zusammen mit unseren [Regeln]({rulesPath}), die Teil der Bedingungen sind, und unserer [Datenschutzerklärung]({privacyPath}), die erklärt, wie wir personenbezogene Daten verarbeiten. Bei Widersprüchen gehen die Bedingungen den Regeln vor; die Verarbeitung personenbezogener Daten richtet sich jedoch allein nach der Datenschutzerklärung.",
         "Indem du ein Konto erstellst, stimmst du diesen Bedingungen zu. Wenn du nicht einverstanden bist, erstelle bitte kein Konto.",
       ],
@@ -60,7 +60,7 @@ export default {
         "„Deine Inhalte“ sind das, was du an die Seite übermittelst, etwa dein Avatar, Text und Screenshots von Fehlerberichten, Profilangaben und von dir erstellte Dinge wie Tier-Listen, Rosters und Minispiele. Du behältst alle Rechte an Deinen Inhalten.",
         "Für die Inhalte, die wir speichern (dein Avatar und die Screenshots deiner Fehlerberichte), räumst du uns eine nicht ausschließliche, weltweite, unentgeltliche Lizenz ein, sie zu hosten, zu vervielfältigen und anzuzeigen und an unser Team weiterzuleiten, ausschließlich zum Betrieb und zur Verbesserung der Seite. Die Lizenz endet mit der Löschung des Inhalts, ausgenommen Kopien, die technisch für begrenzte Zeit aufbewahrt werden (z. B. in Backups) oder bereits an unser Team weitergeleitet wurden.",
         "Tier-Listen, Rosters und Minispiele, die du erstellst, liegen in deinem eigenen Browser und nicht auf unseren Servern. Wenn du eines per Link teilst oder exportierst, reist sein Inhalt im Link oder in der Datei mit. Wir hosten ihn nicht und können einen Link oder eine Datei, die bereits im Umlauf ist, deshalb weder löschen noch zurückrufen. Wir können ihn aber auf der Seite sperren.",
-        "Beim Teilen oder Exportieren fügt die Seite eine fälschungssichere Konto-Markierung hinzu (sie weist auf dein Konto), damit gemeldete Inhalte ihrem Urheber zugeordnet werden können. Angemeldete Nutzer können solche Inhalte melden. Ein Mitglied von <brand>LemonTeam</brand> prüft die Meldung, und verstößt der Inhalt gegen die Regeln oder das Gesetz, sperren wir ihn: Die Seite weigert sich dann, genau diesen Inhalt für alle zu öffnen oder zu importieren, und entfernt ihn aus Browsern, die die Seite öffnen. Eine bearbeitete Version ist ein eigener Inhalt. Unsere Kopie des gemeldeten Inhalts behalten wir nur bis zur Entscheidung, höchstens 14 Tage. Siehe unsere [Datenschutzerklärung]({privacyPath}).",
+        "Beim Teilen oder Exportieren fügt die Seite eine fälschungssichere Konto-Markierung hinzu (sie weist auf dein Konto), damit gemeldete Inhalte ihrem Urheber zugeordnet werden können. Angemeldete Nutzer können solche Inhalte melden. Ein Mitglied von <brand>LemonalTeam</brand> prüft die Meldung, und verstößt der Inhalt gegen die Regeln oder das Gesetz, sperren wir ihn: Die Seite weigert sich dann, genau diesen Inhalt für alle zu öffnen oder zu importieren, und entfernt ihn aus Browsern, die die Seite öffnen. Eine bearbeitete Version ist ein eigener Inhalt. Unsere Kopie des gemeldeten Inhalts behalten wir nur bis zur Entscheidung, höchstens 14 Tage. Siehe unsere [Datenschutzerklärung]({privacyPath}).",
         "Du bestätigst, dass du berechtigt bist, Deine Inhalte zu übermitteln, und dass sie weder gegen Gesetze, Rechte Dritter noch die Regeln verstoßen. Du bist dafür verantwortlich, auch für das, was du mit deiner Konto-Markierung teilst.",
       ],
       items: [],
@@ -84,7 +84,7 @@ export default {
       tldr: "Inoffiziell und unabhängig. Das Spiel gehört seinen Eigentümern.",
       paragraphs: [
         "<brand>LemonDBD</brand> ist ein inoffizielles Fanprojekt. Es ist nicht mit Behaviour Interactive Inc. verbunden und wird von ihr weder unterstützt noch gesponsert. <i>Dead by Daylight</i> sowie dessen Namen, Figuren, Bilder und weitere Spielinhalte sind Eigentum der jeweiligen Rechteinhaber und werden hier ausschließlich für Fanzwecke verwendet. Wenn du Rechteinhaber bist und Bedenken hast, kontaktiere uns, wir kümmern uns zeitnah darum.",
-        "Vorbehaltlich dieser Rechte Dritter gehören Design, Code, Texte und Übersetzungen der Seite <brand>LemonTeam</brand> oder werden mit Erlaubnis verwendet. Du darfst auf die Seite verlinken und eigene Tier-Listen und Ergebnisse teilen, aber unsere Inhalte nicht über das gesetzlich Erlaubte hinaus ohne unsere Erlaubnis kopieren, weiterverbreiten oder kommerziell verwerten.",
+        "Vorbehaltlich dieser Rechte Dritter gehören Design, Code, Texte und Übersetzungen der Seite <brand>LemonalTeam</brand> oder werden mit Erlaubnis verwendet. Du darfst auf die Seite verlinken und eigene Tier-Listen und Ergebnisse teilen, aber unsere Inhalte nicht über das gesetzlich Erlaubte hinaus ohne unsere Erlaubnis kopieren, weiterverbreiten oder kommerziell verwerten.",
         "Wenn du uns Feedback oder Vorschläge sendest, erlaubst du uns, sie ohne Verpflichtung dir gegenüber zur Verbesserung der Seite zu nutzen.",
       ],
       items: [],
@@ -107,7 +107,7 @@ export default {
       tldr: "Wie besehen. Unsere Haftung ist im gesetzlich zulässigen Umfang beschränkt.",
       paragraphs: [
         "Die Seite wird „wie besehen“ und „wie verfügbar“ kostenlos und, soweit gesetzlich zulässig, ohne Gewährleistungen jeglicher Art, ausdrücklich oder stillschweigend, bereitgestellt, auch nicht hinsichtlich Richtigkeit, Eignung für einen bestimmten Zweck und unterbrechungsfreier Verfügbarkeit.",
-        "Soweit gesetzlich zulässig, haftet <brand>LemonTeam</brand> nicht für mittelbare oder Folgeschäden, für den Verlust von Daten, Fortschritt oder Statistiken oder für Inhalte, die von Nutzern oder Dritten veröffentlicht werden.",
+        "Soweit gesetzlich zulässig, haftet <brand>LemonalTeam</brand> nicht für mittelbare oder Folgeschäden, für den Verlust von Daten, Fortschritt oder Statistiken oder für Inhalte, die von Nutzern oder Dritten veröffentlicht werden.",
         "Nichts in diesen Bedingungen schließt eine Haftung aus oder beschränkt sie, die nach dem Gesetz nicht ausgeschlossen oder beschränkt werden kann, einschließlich der Haftung für Vorsatz, noch beschränkt es deine gesetzlichen Rechte als Verbraucher.",
         "Die Seite kann auf Websites und Dienste Dritter verlinken, etwa Discord, die wir nicht kontrollieren. Für deren Inhalte oder Praktiken sind wir nicht verantwortlich.",
       ],

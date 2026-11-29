@@ -4,13 +4,13 @@ export default {
   heading: "Regulamin serwisu",
   tagline: "Warunki, na jakich udostępniamy stronę LemonDBD i nasz serwer Discord.",
   lastUpdatedLabel: "Ostatnia aktualizacja",
-  lastUpdated: "15 października 2026",
+  lastUpdated: "29 listopada 2026",
   translationNotice: "Jeśli przetłumaczone wersje tej strony różnią się od angielskiej, pierwszeństwo ma wersja angielska.",
   tldrLabel: "W skrócie",
   tldrNotice: "Linie „W skrócie” i podsumowanie są wyłącznie pomocą w czytaniu. Prawnie wiążący jest tylko pełny tekst pod nimi, a jeśli się różnią, obowiązuje pełny tekst.",
   summaryHeading: "Podsumowanie",
   summary: [
-    "LemonDBD to darmowy, nieoficjalny projekt fanowski prowadzony przez LemonTeam.",
+    "LemonDBD to darmowy, nieoficjalny projekt fanowski prowadzony przez LemonalTeam.",
     "Aby mieć konto, musisz mieć co najmniej 18 lat i przestrzegać Zasad społeczności.",
     "Zachowujesz prawa do tego, co przesyłasz, i zezwalasz nam to przechowywać oraz wyświetlać, aby Serwis działał.",
     "Wszystko, co udostępnisz lub wyeksportujesz, ma twój znak konta i może zostać zgłoszone oraz zablokowane.",
@@ -21,9 +21,9 @@ export default {
   sections: {
     about: {
       heading: "Kim jesteśmy i czego dotyczy Regulamin",
-      tldr: "LemonTeam prowadzi LemonDBD. Ten Regulamin jest umową między tobą a nami.",
+      tldr: "LemonalTeam prowadzi LemonDBD. Ten Regulamin jest umową między tobą a nami.",
       paragraphs: [
-        "<brand>LemonDBD</brand> to nieoficjalna strona fanowska o <i>Dead by Daylight</i> („Serwis”), prowadzona przez <brand>LemonTeam</brand> („my”). Prowadzimy też powiązany serwer Discord („Serwer”). Skontaktujesz się z nami pod adresem [{contactEmail}](mailto:{contactEmail}).",
+        "<brand>LemonDBD</brand> to nieoficjalna strona fanowska o <i>Dead by Daylight</i> („Serwis”), prowadzona przez <brand>LemonalTeam</brand> („my”). Prowadzimy też powiązany serwer Discord („Serwer”). Skontaktujesz się z nami pod adresem [{contactEmail}](mailto:{contactEmail}).",
         "Niniejszy Regulamin serwisu („Regulamin”) określa zasady dostępu do Serwisu i Serwera oraz korzystania z nich. Obowiązuje łącznie z naszymi [Zasadami społeczności]({rulesPath}), które są jego częścią, oraz z [Polityką prywatności]({privacyPath}), która wyjaśnia, jak przetwarzamy dane osobowe. W razie sprzeczności Regulamin ma pierwszeństwo przed Zasadami, z wyjątkiem przetwarzania danych osobowych, które reguluje wyłącznie Polityka prywatności.",
         "Zakładając konto, akceptujesz ten Regulamin. Jeśli się z nim nie zgadzasz, nie zakładaj konta.",
       ],
@@ -60,7 +60,7 @@ export default {
         "„Twoje Treści” to wszystko, co przesyłasz do Serwisu, np. awatar, treść i zrzuty ekranu zgłoszeń błędów, informacje w profilu oraz rzeczy, które tworzysz, takie jak tier listy, składy i minigry. Zachowujesz wszystkie prawa do Twoich Treści.",
         "W odniesieniu do treści, które przechowujemy (awatar i zrzuty ekranu w zgłoszeniach błędów), udzielasz nam niewyłącznej, ogólnoświatowej, nieodpłatnej licencji na ich hostowanie, zwielokrotnianie i wyświetlanie oraz przekazywanie naszemu zespołowi, wyłącznie w celu prowadzenia i ulepszania Serwisu. Licencja wygasa z chwilą usunięcia treści, z wyjątkiem kopii przechowywanych technicznie przez ograniczony czas (np. w kopiach zapasowych) lub już przekazanych naszemu zespołowi.",
         "Tier listy, składy i minigry, które tworzysz, są zapisane w twojej przeglądarce, a nie na naszych serwerach. Gdy udostępniasz je linkiem lub eksportujesz, ich zawartość jest przenoszona w samym linku lub pliku. Nie hostujemy jej, więc nie możemy usunąć ani wycofać linku lub pliku, który już krąży w sieci. Możemy natomiast zablokować ją w Serwisie.",
-        "Przy udostępnianiu lub eksporcie Serwis dodaje do treści zabezpieczony przed podrobieniem znak konta (wskazuje twoje konto), aby zgłoszoną treść można było przypisać autorowi. Zalogowani użytkownicy mogą taką treść zgłosić. Członek <brand>LemonTeam</brand> sprawdza zgłoszenie, a jeśli treść narusza Zasady społeczności lub prawo, blokujemy ją: Serwis odmawia wtedy otwarcia i importu dokładnie tej treści wszystkim i usuwa ją z przeglądarek, które go otwierają. Zmieniona wersja to odrębna treść. Naszą kopię zgłoszonej treści przechowujemy tylko do podjęcia decyzji, najdłużej 14 dni. Zob. naszą [Politykę prywatności]({privacyPath}).",
+        "Przy udostępnianiu lub eksporcie Serwis dodaje do treści zabezpieczony przed podrobieniem znak konta (wskazuje twoje konto), aby zgłoszoną treść można było przypisać autorowi. Zalogowani użytkownicy mogą taką treść zgłosić. Członek <brand>LemonalTeam</brand> sprawdza zgłoszenie, a jeśli treść narusza Zasady społeczności lub prawo, blokujemy ją: Serwis odmawia wtedy otwarcia i importu dokładnie tej treści wszystkim i usuwa ją z przeglądarek, które go otwierają. Zmieniona wersja to odrębna treść. Naszą kopię zgłoszonej treści przechowujemy tylko do podjęcia decyzji, najdłużej 14 dni. Zob. naszą [Politykę prywatności]({privacyPath}).",
         "Potwierdzasz, że masz prawo przesłać Twoje Treści i że nie naruszają one prawa, praw osób trzecich ani Zasad społeczności. Za Twoje Treści odpowiadasz ty, także za to, co udostępniasz ze swoim znakiem konta.",
       ],
       items: [],
@@ -84,7 +84,7 @@ export default {
       tldr: "Nieoficjalny i niezależny. Gra należy do swoich właścicieli.",
       paragraphs: [
         "<brand>LemonDBD</brand> to nieoficjalny projekt fanowski. Nie jest powiązany z Behaviour Interactive Inc., przez nią zatwierdzony ani sponsorowany. <i>Dead by Daylight</i> oraz jej nazwy, postacie, obrazy i inne treści z gry są własnością ich właścicieli i są tu używane wyłącznie w celach fanowskich. Jeśli jesteś właścicielem praw i masz zastrzeżenia, skontaktuj się z nami, a niezwłocznie się nimi zajmiemy.",
-        "Z zastrzeżeniem tych praw osób trzecich projekt graficzny, kod, treści pisane i tłumaczenia Serwisu należą do <brand>LemonTeam</brand> lub są używane za zgodą uprawnionych. Możesz linkować do Serwisu i udostępniać własne tier listy oraz wyniki, ale bez naszej zgody nie wolno ci kopiować, rozpowszechniać ani komercyjnie wykorzystywać naszych treści poza zakresem dozwolonym przez prawo.",
+        "Z zastrzeżeniem tych praw osób trzecich projekt graficzny, kod, treści pisane i tłumaczenia Serwisu należą do <brand>LemonalTeam</brand> lub są używane za zgodą uprawnionych. Możesz linkować do Serwisu i udostępniać własne tier listy oraz wyniki, ale bez naszej zgody nie wolno ci kopiować, rozpowszechniać ani komercyjnie wykorzystywać naszych treści poza zakresem dozwolonym przez prawo.",
         "Jeśli przesyłasz nam opinie lub sugestie, zezwalasz nam na wykorzystanie ich do ulepszania Serwisu bez żadnych zobowiązań wobec ciebie.",
       ],
       items: [],
@@ -107,7 +107,7 @@ export default {
       tldr: "W stanie takim, jaki jest. Odpowiedzialność ograniczona w zakresie dozwolonym przez prawo.",
       paragraphs: [
         "Serwis jest udostępniany „w stanie, w jakim jest” i „w miarę dostępności”, bezpłatnie oraz, w zakresie dozwolonym przez prawo, bez gwarancji jakiegokolwiek rodzaju, wyraźnych lub dorozumianych, w tym dotyczących dokładności, przydatności do określonego celu i nieprzerwanej dostępności.",
-        "W zakresie dozwolonym przez prawo <brand>LemonTeam</brand> nie odpowiada za szkody pośrednie lub następcze, utratę danych, postępów lub statystyk ani za treści publikowane przez użytkowników lub osoby trzecie.",
+        "W zakresie dozwolonym przez prawo <brand>LemonalTeam</brand> nie odpowiada za szkody pośrednie lub następcze, utratę danych, postępów lub statystyk ani za treści publikowane przez użytkowników lub osoby trzecie.",
         "Żadne postanowienie Regulaminu nie wyłącza ani nie ogranicza odpowiedzialności, której nie można wyłączyć ani ograniczyć na mocy prawa, w tym odpowiedzialności za szkodę wyrządzoną umyślnie, ani nie ogranicza ustawowych praw przysługujących ci jako konsumentowi.",
         "Serwis może zawierać linki do zewnętrznych stron i usług, takich jak Discord, których nie kontrolujemy. Nie odpowiadamy za ich treści ani praktyki.",
       ],

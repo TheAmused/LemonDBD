@@ -4,13 +4,13 @@ export default {
   heading: "Términos del servicio",
   tagline: "Las condiciones en las que se ofrecen el sitio web de LemonDBD y nuestro servidor de Discord.",
   lastUpdatedLabel: "Última actualización",
-  lastUpdated: "15 de octubre de 2026",
+  lastUpdated: "29 de noviembre de 2026",
   translationNotice: "Si las versiones traducidas de esta página difieren de la inglesa, prevalece la versión en inglés.",
   tldrLabel: "Resumen",
   tldrNotice: "Las líneas de resumen y el compendio son solo una ayuda de lectura. Solo el texto completo que hay debajo es jurídicamente vinculante y, si difieren, se aplica el texto completo.",
   summaryHeading: "Resumen",
   summary: [
-    "LemonDBD es un proyecto de fans gratuito y no oficial gestionado por LemonTeam.",
+    "LemonDBD es un proyecto de fans gratuito y no oficial gestionado por LemonalTeam.",
     "Para tener una cuenta debes tener al menos 18 años y cumplir las Normas.",
     "Conservas la propiedad de lo que subes y nos permites almacenarlo y mostrarlo para que el Sitio funcione.",
     "Todo lo que compartes o exportas lleva tu marca de cuenta y puede ser reportado y bloqueado.",
@@ -21,9 +21,9 @@ export default {
   sections: {
     about: {
       heading: "Quiénes somos y qué cubren estos Términos",
-      tldr: "LemonTeam gestiona LemonDBD. Estos Términos son el acuerdo entre tú y nosotros.",
+      tldr: "LemonalTeam gestiona LemonDBD. Estos Términos son el acuerdo entre tú y nosotros.",
       paragraphs: [
-        "<brand>LemonDBD</brand> es un sitio web de fans no oficial sobre <i>Dead by Daylight</i> (el «Sitio»), gestionado por <brand>LemonTeam</brand> («nosotros»). También gestionamos un servidor de Discord relacionado (el «Servidor»). Puedes contactarnos en [{contactEmail}](mailto:{contactEmail}).",
+        "<brand>LemonDBD</brand> es un sitio web de fans no oficial sobre <i>Dead by Daylight</i> (el «Sitio»), gestionado por <brand>LemonalTeam</brand> («nosotros»). También gestionamos un servidor de Discord relacionado (el «Servidor»). Puedes contactarnos en [{contactEmail}](mailto:{contactEmail}).",
         "Estos Términos del servicio (los «Términos») regulan tu acceso y uso del Sitio y del Servidor. Se aplican junto con nuestras [Normas]({rulesPath}), que forman parte de los Términos, y nuestra [Política de privacidad]({privacyPath}), que explica cómo tratamos los datos personales. Si estos documentos entran en conflicto, los Términos prevalecen sobre las Normas, salvo que el tratamiento de datos personales se rige únicamente por la Política de privacidad.",
         "Al crear una cuenta, aceptas estos Términos. Si no estás de acuerdo, no crees una cuenta.",
       ],
@@ -60,7 +60,7 @@ export default {
         "«Tu Contenido» es lo que envías al Sitio, como tu avatar, el texto y las capturas de los informes de errores, la información de perfil y lo que creas, como listas de niveles, plantillas y minijuegos. Conservas todos los derechos sobre Tu Contenido.",
         "Respecto al contenido que almacenamos (tu avatar y las capturas de tus informes de errores), nos concedes una licencia no exclusiva, mundial y gratuita para alojarlo, reproducirlo y mostrarlo, y para transmitirlo a nuestro equipo, únicamente para operar y mejorar el Sitio. La licencia termina cuando se elimina el contenido, salvo por las copias que se conserven técnicamente durante un periodo limitado (por ejemplo, en copias de seguridad) o que ya se hayan transmitido a nuestro equipo.",
         "Las listas de niveles, plantillas y minijuegos que creas se guardan en tu propio navegador y no en nuestros servidores. Cuando compartes uno mediante un enlace o lo exportas, su contenido viaja en el propio enlace o archivo. No lo alojamos, así que no podemos eliminar ni retirar un enlace o archivo que ya circula. Lo que sí podemos es bloquearlo en el Sitio.",
-        "Al compartir o exportar, el Sitio añade una marca de cuenta a prueba de manipulaciones (identifica tu cuenta), para que el contenido reportado pueda atribuirse a su autor. Los usuarios con sesión iniciada pueden reportar ese contenido. Un miembro de <brand>LemonTeam</brand> revisa el reporte y, si el contenido incumple las Normas o la ley, lo bloqueamos: el Sitio se niega entonces a abrir o importar ese contenido exacto para todos y lo elimina de los navegadores que abren el Sitio. Una versión editada es otro contenido. Conservamos nuestra copia del contenido reportado solo hasta que se toma una decisión, y como máximo 14 días. Consulta nuestra [Política de privacidad]({privacyPath}).",
+        "Al compartir o exportar, el Sitio añade una marca de cuenta a prueba de manipulaciones (identifica tu cuenta), para que el contenido reportado pueda atribuirse a su autor. Los usuarios con sesión iniciada pueden reportar ese contenido. Un miembro de <brand>LemonalTeam</brand> revisa el reporte y, si el contenido incumple las Normas o la ley, lo bloqueamos: el Sitio se niega entonces a abrir o importar ese contenido exacto para todos y lo elimina de los navegadores que abren el Sitio. Una versión editada es otro contenido. Conservamos nuestra copia del contenido reportado solo hasta que se toma una decisión, y como máximo 14 días. Consulta nuestra [Política de privacidad]({privacyPath}).",
         "Confirmas que tienes derecho a enviar Tu Contenido y que no infringe ninguna ley, derecho de terceros ni las Normas. Eres responsable de él, también de lo que compartas con tu marca de cuenta.",
       ],
       items: [],
@@ -84,7 +84,7 @@ export default {
       tldr: "No oficial y sin afiliación. El juego pertenece a sus propietarios.",
       paragraphs: [
         "<brand>LemonDBD</brand> es un proyecto de fans no oficial. No está afiliado, respaldado ni patrocinado por Behaviour Interactive Inc. <i>Dead by Daylight</i> y sus nombres, personajes, imágenes y demás contenido del juego son propiedad de sus respectivos titulares y se usan aquí únicamente con fines de aficionados. Si eres titular de derechos y tienes alguna objeción, contáctanos y la atenderemos con prontitud.",
-        "Sin perjuicio de esos derechos de terceros, el diseño, el código, los textos y las traducciones del Sitio pertenecen a <brand>LemonTeam</brand> o se usan con permiso. Puedes enlazar al Sitio y compartir tus propias listas de niveles y resultados, pero no puedes copiar, redistribuir ni explotar comercialmente nuestro contenido más allá de lo que permita la ley sin nuestro permiso.",
+        "Sin perjuicio de esos derechos de terceros, el diseño, el código, los textos y las traducciones del Sitio pertenecen a <brand>LemonalTeam</brand> o se usan con permiso. Puedes enlazar al Sitio y compartir tus propias listas de niveles y resultados, pero no puedes copiar, redistribuir ni explotar comercialmente nuestro contenido más allá de lo que permita la ley sin nuestro permiso.",
         "Si nos envías comentarios o sugerencias, nos permites usarlos para mejorar el Sitio sin obligación alguna hacia ti.",
       ],
       items: [],
@@ -107,7 +107,7 @@ export default {
       tldr: "Se ofrece tal cual. Nuestra responsabilidad está limitada en la medida que permite la ley.",
       paragraphs: [
         "El Sitio se ofrece «tal cual» y «según disponibilidad», de forma gratuita y, en la medida que permita la ley, sin garantías de ningún tipo, expresas o implícitas, incluidas las relativas a exactitud, idoneidad para un fin determinado y disponibilidad ininterrumpida.",
-        "En la medida que permita la ley, <brand>LemonTeam</brand> no responde de los daños indirectos o consecuentes, de la pérdida de datos, progreso o estadísticas, ni del contenido publicado por usuarios o terceros.",
+        "En la medida que permita la ley, <brand>LemonalTeam</brand> no responde de los daños indirectos o consecuentes, de la pérdida de datos, progreso o estadísticas, ni del contenido publicado por usuarios o terceros.",
         "Nada de lo dispuesto en estos Términos excluye ni limita la responsabilidad que no pueda excluirse ni limitarse por ley, incluida la responsabilidad por conducta dolosa, ni limita los derechos legales que tienes como consumidor.",
         "El Sitio puede enlazar a sitios web y servicios de terceros, como Discord, que no controlamos. No somos responsables de su contenido ni de sus prácticas.",
       ],

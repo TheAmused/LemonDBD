@@ -3,7 +3,7 @@ export default {
   pageTitle: "LemonDBD - Privacy Policy",
   heading: "Privacy Policy",
   lastUpdatedLabel: "Last updated",
-  lastUpdated: "November 9, 2026",
+  lastUpdated: "November 29, 2026",
   intro:
     "This page explains what personal data <brand>LemonDBD</brand> collects, why, who sees it and what you can do about it. We kept it short and plain on purpose.",
   translationNotice: "If the translated versions of this page differ from the English one, the English version prevails.",
@@ -18,7 +18,7 @@ export default {
     whoWeAre: {
       heading: "Who we are",
       paragraphs: [
-        "<brand>LemonDBD</brand> is a free, fan-made companion site for <i>Dead by Daylight</i>, run by <brand>LemonTeam</brand>. We are the controller of the personal data described on this page.",
+        "<brand>LemonDBD</brand> is a free, fan-made companion site for <i>Dead by Daylight</i>, run by <brand>LemonalTeam</brand>. We are the controller of the personal data described on this page.",
         "<brand>LemonDBD</brand> is unofficial and is not affiliated with or endorsed by Behaviour Interactive Inc. <i>Dead by Daylight</i> and its names, images and other game content belong to their respective owners.",
       ],
       items: [],
@@ -67,7 +67,7 @@ export default {
       ],
       items: [
         "<b>Sharing and exporting:</b> we add a tamper-proof account mark to the link or file (it identifies your account and cannot be forged), so that reported content can be traced to its author. To do this our server briefly reads the content, but does not keep it.",
-        "<b>Reports:</b> if you report content, we receive your account, the reason, your optional note and a copy of the content. A member of <brand>LemonTeam</brand> reviews it, and the copy is deleted once a decision is made, or after 14 days at the latest.",
+        "<b>Reports:</b> if you report content, we receive your account, the reason, your optional note and a copy of the content. A member of <brand>LemonalTeam</brand> reviews it, and the copy is deleted once a decision is made, or after 14 days at the latest.",
         "<b>After a decision:</b> we keep a short record (type of content, reason, outcome, dates, the accounts involved). If content is banned, a one-way code of it goes on a block list so it cannot be opened or imported again; the code cannot be turned back into the content. These records stay as long as we need them to handle complaints and prevent repeat abuse. The author, if known, gets the reason by email; we do not name the reporter.",
         "<b>Warnings, suspensions and bans:</b> a moderator can warn, suspend or ban an account, after a content report or on their own. We record the type, the reason, a description of what happened, the dates and who decided, and keep the record while the account exists. A warning counts towards stricter measures for {warningWindow} and then expires, but it stays on the record. We email you the reason, tell you again when a restriction is lifted or ends, and show it when you sign in.",
         "<b>Banned email list:</b> when an account is banned permanently, we store a keyed hash (HMAC-SHA256) of its email address, not the address itself, together with the reason code, the date and an expiry date. The key is kept outside the database. The address is first reduced to a common form, so that, for example, dots and “+tags” in a Gmail address do not matter. The list is checked only when someone creates a new account: a matching address is refused. It is not used for signing in or for anything else. The entry is removed if the ban is lifted, and in any case once {banListWindow} have passed, even if the account was deleted. Because anyone holding our key could test an address against it, we treat the hash as personal data. We use it to protect the community from repeat abuse; you can object by writing to us.",

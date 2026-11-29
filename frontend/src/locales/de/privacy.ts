@@ -3,7 +3,7 @@ export default {
   pageTitle: "LemonDBD - Datenschutzerklärung",
   heading: "Datenschutzerklärung",
   lastUpdatedLabel: "Zuletzt aktualisiert",
-  lastUpdated: "9. November 2026",
+  lastUpdated: "29. November 2026",
   intro:
     "Diese Seite erklärt, welche personenbezogenen Daten <brand>LemonDBD</brand> erhebt, warum, wer sie sieht und was du damit tun kannst. Wir haben sie bewusst kurz und verständlich gehalten.",
   translationNotice: "Falls die übersetzten Fassungen dieser Seite von der englischen abweichen, gilt die englische Fassung.",
@@ -18,7 +18,7 @@ export default {
     whoWeAre: {
       heading: "Wer wir sind",
       paragraphs: [
-        "<brand>LemonDBD</brand> ist eine kostenlose Fanseite für <i>Dead by Daylight</i>, betrieben vom <brand>LemonTeam</brand>. Wir sind Verantwortliche für die auf dieser Seite beschriebenen personenbezogenen Daten.",
+        "<brand>LemonDBD</brand> ist eine kostenlose Fanseite für <i>Dead by Daylight</i>, betrieben vom <brand>LemonalTeam</brand>. Wir sind Verantwortliche für die auf dieser Seite beschriebenen personenbezogenen Daten.",
         "<brand>LemonDBD</brand> ist inoffiziell und steht in keiner Verbindung zu Behaviour Interactive Inc. und wird auch nicht von ihr unterstützt. <i>Dead by Daylight</i> sowie Namen, Bilder und weitere Spielinhalte gehören den jeweiligen Rechteinhabern.",
       ],
       items: [],
@@ -67,7 +67,7 @@ export default {
       ],
       items: [
         "<b>Teilen und Exportieren:</b> Wir fügen dem Link oder der Datei eine fälschungssichere Konto-Markierung hinzu (sie weist auf dein Konto), damit gemeldete Inhalte ihrem Urheber zugeordnet werden können. Dafür liest unser Server den Inhalt kurz, speichert ihn aber nicht.",
-        "<b>Meldungen:</b> Wenn du einen Inhalt meldest, erhalten wir dein Konto, den Grund, deine optionale Notiz und eine Kopie des Inhalts. Ein Mitglied von <brand>LemonTeam</brand> prüft sie, und die Kopie wird nach der Entscheidung gelöscht, spätestens nach 14 Tagen.",
+        "<b>Meldungen:</b> Wenn du einen Inhalt meldest, erhalten wir dein Konto, den Grund, deine optionale Notiz und eine Kopie des Inhalts. Ein Mitglied von <brand>LemonalTeam</brand> prüft sie, und die Kopie wird nach der Entscheidung gelöscht, spätestens nach 14 Tagen.",
         "<b>Nach einer Entscheidung:</b> Wir behalten einen kurzen Eintrag (Art des Inhalts, Grund, Ergebnis, Daten, beteiligte Konten). Wird ein Inhalt gebannt, kommt ein Einwegcode davon auf eine Sperrliste, damit er nicht erneut geöffnet oder importiert werden kann; aus dem Code lässt sich der Inhalt nicht wiederherstellen. Diese Einträge bleiben so lange, wie wir sie für Beschwerden und gegen wiederholten Missbrauch brauchen. Der Urheber, falls bekannt, erhält den Grund per E-Mail; wer gemeldet hat, nennen wir nicht.",
         "<b>Verwarnungen, Sperren und Banns:</b> Ein Moderator kann ein Konto verwarnen, sperren oder bannen, nach einer Inhaltsmeldung oder von sich aus. Wir erfassen Art, Grund, eine Beschreibung des Vorfalls, die Daten und wer entschieden hat, und bewahren den Eintrag, solange das Konto besteht. Eine Verwarnung zählt {warningWindow} lang für strengere Maßnahmen und läuft dann ab, bleibt aber im Eintrag. Wir schicken dir den Grund per E-Mail, informieren dich erneut, wenn eine Einschränkung aufgehoben wird oder endet, und zeigen ihn bei der Anmeldung an.",
         "<b>Liste gebannter E-Mail-Adressen:</b> Wird ein Konto dauerhaft gebannt, speichern wir einen Hash mit geheimem Schlüssel (HMAC-SHA256) seiner E-Mail-Adresse, nicht die Adresse selbst, zusammen mit dem Grund-Code, dem Datum und einem Ablaufdatum. Der Schlüssel wird außerhalb der Datenbank aufbewahrt. Die Adresse wird zuerst auf eine gemeinsame Form gebracht, sodass zum Beispiel Punkte und „+Tags“ in einer Gmail-Adresse keine Rolle spielen. Die Liste wird nur geprüft, wenn jemand ein neues Konto anlegt: Eine passende Adresse wird abgelehnt. Für die Anmeldung oder anderes wird sie nicht verwendet. Der Eintrag wird entfernt, wenn der Bann aufgehoben wird, und in jedem Fall, wenn {banListWindow} vergangen sind, auch wenn das Konto gelöscht wurde. Weil jeder, der unseren Schlüssel kennt, eine Adresse damit prüfen könnte, behandeln wir den Hash als personenbezogenes Datum. Wir nutzen ihn, um die Community vor wiederholtem Missbrauch zu schützen; du kannst widersprechen, indem du uns schreibst.",

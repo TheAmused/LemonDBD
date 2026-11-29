@@ -1,12 +1,12 @@
 // frontend/src/locales/en/about.ts
 export default {
   lastUpdatedLabel: "Last updated",
-  lastUpdated: "October 31, 2026",
+  lastUpdated: "November 29, 2026",
   pageTitle: "LemonDBD - About us",
   who: {
     heading: "Who we are",
     paragraphs: [
-      "<brand>LemonDBD</brand> is created by 2 developers, <b>TheAmused</b> and <b>PabloPicasso</b>, also known as <brand>LemonTeam</brand>.",
+      "<brand>LemonDBD</brand> is created by 2 developers, <b>TheAmused</b> and <b>PabloPicasso</b>, also known as <brand>LemonalTeam</brand>.",
       "We joined <i>Dead by Daylight</i> in 2021, when the <i>Portrait of a Murder</i> chapter came out (<i>The Artist</i> and <i>Jonah Vasquez</i>), and we have been big fans ever since.",
       "<b>TheAmused</b> is a <i>Meghead</i>, while <b>PabloPicasso</b> prefers to play <i>killer</i>.",
     ],

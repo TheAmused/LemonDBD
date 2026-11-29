@@ -4,7 +4,7 @@ export default {
   heading: "Normas",
   tagline: "Cortas, justas y solo un poco malditas. Léelas una vez y vuelve a marear a un asesino con un palet.",
   lastUpdatedLabel: "Última actualización",
-  lastUpdated: "15 de octubre de 2026",
+  lastUpdated: "29 de noviembre de 2026",
   translationNotice: "Si las versiones traducidas de esta página difieren de la inglesa, prevalece la versión en inglés.",
   tldrLabel: "Resumen",
   tldrNotice: "Los títulos, las líneas de resumen y el compendio son atajos amistosos. Por motivos legales no son vinculantes y no sustituyen al texto que hay debajo. Si difieren de él, se aplica el texto completo.",
@@ -37,7 +37,7 @@ export default {
         "acosar, intimidar o amenazar a ninguna persona, ni incitar al odio o a la violencia contra una persona o un grupo, sea por quiénes son o por cómo juegan;",
         "revelar información privada de otra persona, como nombres reales, direcciones o mensajes privados, sin su consentimiento;",
         "publicar contenido sexual que involucre a menores o contenido sexual sobre personas privadas reales;",
-        "suplantar a otro usuario, a <brand>LemonTeam</brand> o a los desarrolladores del juego;",
+        "suplantar a otro usuario, a <brand>LemonalTeam</brand> o a los desarrolladores del juego;",
         "enviar spam, publicidad no solicitada, menciones masivas o enlaces de invitación en el Servidor, ni publicar contenido ajeno al tema en canales con un tema definido.",
       ],
       closing: [
@@ -101,8 +101,8 @@ export default {
       heading: "¿Ves algo raro? Cuéntalo",
       tldr: "¿Has encontrado un error o a alguien que incumple las normas? Avísanos.",
       paragraphs: [
-        "Usa el botón <b>Reportar Error</b> de la barra lateral para comunicar errores, datos incorrectos o fallos de traducción. Para denunciar un incumplimiento de estas Normas, un abuso o un asunto privado, escribe a [{contactEmail}](mailto:{contactEmail}) o contacta con un miembro de <brand>LemonTeam</brand> en el Servidor.",
-        "Para reportar una lista de niveles, una plantilla de Smash or Pass o un minijuego personalizado que alguien te haya compartido, inicia sesión y usa su botón <b>Reportar contenido</b>. Un miembro de <brand>LemonTeam</brand> lo revisará.",
+        "Usa el botón <b>Reportar Error</b> de la barra lateral para comunicar errores, datos incorrectos o fallos de traducción. Para denunciar un incumplimiento de estas Normas, un abuso o un asunto privado, escribe a [{contactEmail}](mailto:{contactEmail}) o contacta con un miembro de <brand>LemonalTeam</brand> en el Servidor.",
+        "Para reportar una lista de niveles, una plantilla de Smash or Pass o un minijuego personalizado que alguien te haya compartido, inicia sesión y usa su botón <b>Reportar contenido</b>. Un miembro de <brand>LemonalTeam</brand> lo revisará.",
         "Los informes deben ser veraces, concretos y respetuosos. Los informes falsos a sabiendas, el spam y el uso del formulario para acosar a otra persona constituyen en sí mismos un incumplimiento de estas Normas.",
       ],
       items: [],

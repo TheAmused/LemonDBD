@@ -4,7 +4,7 @@ export default {
   heading: "Zasady społeczności",
   tagline: "Krótkie, uczciwe i tylko odrobinę przeklęte. Przeczytaj raz i wracaj kręcić morderców wokół palet.",
   lastUpdatedLabel: "Ostatnia aktualizacja",
-  lastUpdated: "15 października 2026",
+  lastUpdated: "29 listopada 2026",
   translationNotice: "Jeśli przetłumaczone wersje tej strony różnią się od angielskiej, pierwszeństwo ma wersja angielska.",
   tldrLabel: "W skrócie",
   tldrNotice: "Tytuły, linie „W skrócie” i podsumowanie to przyjazne skróty. Ze względów prawnych nie mają mocy wiążącej i nie zastępują tekstu pod nimi. Jeśli się z nim różnią, obowiązuje pełny tekst.",
@@ -37,7 +37,7 @@ export default {
         "nękania, zastraszania i grożenia jakiejkolwiek osobie oraz nawoływania do nienawiści lub przemocy wobec osoby lub grupy, bez względu na to, kim są lub jak grają;",
         "ujawniania cudzych danych prywatnych, takich jak imiona i nazwiska, adresy czy prywatne wiadomości, bez zgody tej osoby;",
         "publikowania treści seksualnych z udziałem małoletnich oraz treści seksualnych dotyczących prawdziwych osób prywatnych;",
-        "podszywania się pod innego użytkownika, <brand>LemonTeam</brand> lub twórców gry;",
+        "podszywania się pod innego użytkownika, <brand>LemonalTeam</brand> lub twórców gry;",
         "spamowania, zamieszczania niezamówionych reklam, masowych oznaczeń i linków zapraszających na Serwerze oraz pisania nie na temat w kanałach o określonej tematyce.",
       ],
       closing: [
@@ -101,8 +101,8 @@ export default {
       heading: "Widzisz coś? Daj znać",
       tldr: "Widzisz błąd albo kogoś, kto łamie zasady? Powiedz nam.",
       paragraphs: [
-        "Przyciskiem <b>Zgłoś błąd</b> na pasku bocznym zgłaszaj błędy, nieprawidłowe dane lub pomyłki w tłumaczeniach. Aby zgłosić naruszenie tych Zasad, nadużycie lub sprawę prywatną, napisz na [{contactEmail}](mailto:{contactEmail}) albo skontaktuj się z członkiem <brand>LemonTeam</brand> na Serwerze.",
-        "Aby zgłosić tier listę, skład Smash or Pass lub własną minigrę, którą ktoś ci udostępnił, zaloguj się i użyj przycisku <b>Zgłoś treść</b>. Członek <brand>LemonTeam</brand> ją sprawdzi.",
+        "Przyciskiem <b>Zgłoś błąd</b> na pasku bocznym zgłaszaj błędy, nieprawidłowe dane lub pomyłki w tłumaczeniach. Aby zgłosić naruszenie tych Zasad, nadużycie lub sprawę prywatną, napisz na [{contactEmail}](mailto:{contactEmail}) albo skontaktuj się z członkiem <brand>LemonalTeam</brand> na Serwerze.",
+        "Aby zgłosić tier listę, skład Smash or Pass lub własną minigrę, którą ktoś ci udostępnił, zaloguj się i użyj przycisku <b>Zgłoś treść</b>. Członek <brand>LemonalTeam</brand> ją sprawdzi.",
         "Zgłoszenia powinny być prawdziwe, konkretne i uprzejme. Świadome fałszywe zgłoszenia, spam oraz wykorzystywanie formularza zgłoszeń do nękania innej osoby same są naruszeniem tych Zasad.",
       ],
       items: [],

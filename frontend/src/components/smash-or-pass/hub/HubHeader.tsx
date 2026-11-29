@@ -110,15 +110,16 @@ export function HubHeader({
   // Secondary actions show inline on @hub-sm/hub+ and @hub-md/hub+; on narrow phones they live in the slide-out drawer.
   const WIDE_ONLY = 'hidden @hub-md/hub:flex';
 
+  const short = dict.smashOrPass.drawerActions;
   const drawerActions: HubDrawerAction[] = [
     ...(hasLeaderboard
-      ? [{ key: 'leaderboard', label: tooltips.leaderboard, Icon: BarChart2, onClick: onOpenLeaderboard, variant: 'secondary' as const }]
+      ? [{ key: 'leaderboard', label: short.leaderboard, Icon: BarChart2, onClick: onOpenLeaderboard, variant: 'secondary' as const }]
       : []),
-    { key: 'archetype', label: tooltips.archetype, Icon: User, onClick: onOpenPersona, variant: 'secondary' },
-    { key: 'effects', label: dict.smashOrPass.effectsPrefs.button, Icon: Settings, onClick: onOpenEffects, variant: 'secondary' },
-    { key: 'shuffle', label: tooltips.shuffle, Icon: Shuffle, onClick: onShuffle, variant: 'secondary' },
-    { key: 'help', label: tooltips.howToPlay, Icon: HelpCircle, onClick: onOpenHowToPlay, variant: 'secondary' },
-    { key: 'reset', label: tooltips.resetAllVotes, Icon: RotateCcw, onClick: onReset, variant: 'soft' },
+    { key: 'archetype', label: short.archetype, Icon: User, onClick: onOpenPersona, variant: 'secondary' },
+    { key: 'effects', label: short.effects, Icon: Settings, onClick: onOpenEffects, variant: 'secondary' },
+    { key: 'shuffle', label: short.shuffle, Icon: Shuffle, onClick: onShuffle, variant: 'secondary' },
+    { key: 'help', label: short.help, Icon: HelpCircle, onClick: onOpenHowToPlay, variant: 'secondary' },
+    { key: 'reset', label: short.reset, Icon: RotateCcw, onClick: onReset, variant: 'soft' },
   ];
 
   return (

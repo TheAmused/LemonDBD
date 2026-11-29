@@ -18,8 +18,9 @@
 //
 // Per viewport it checks, and fails the run on:
 //   * no horizontal page overflow on any tier-list page;
-//   * the board renders every tier plus the unranked pool, and the pool is on
-//     screen without scrolling to the bottom (sticky sheet / side panel);
+//   * the board renders every tier plus the unranked pool, and on touch devices
+//     the pool is on screen without scrolling to the bottom (its pinned tray; a
+//     computer shows the pool under the tiers);
 //   * a move actually happens: mouse drag on pointer devices, tap-to-select +
 //     "Move here" on touch devices -- and survives a reload;
 //   * the creator builds a list from pasted links and opens it;
@@ -120,8 +121,10 @@ async function checkViewport(browserName, browser, vp) {
       await waitForBoard(page);
       check(`${slug}.noOverflow`, await noOverflow(page));
       check(`${slug}.sixTiers`, (await page.locator('section[aria-label] > button').count()) >= 6);
-      const poolBox = await page.locator('aside[data-tier-pool]').boundingBox();
-      check(`${slug}.poolOnScreen`, Boolean(poolBox && poolBox.y < vp.height && poolBox.y + 40 > 0), JSON.stringify(poolBox));
+      if (vp.touch) {
+        const poolBox = await page.locator('aside[data-tier-pool]').boundingBox();
+        check(`${slug}.poolOnScreen`, Boolean(poolBox && poolBox.y < vp.height && poolBox.y + 40 > 0), JSON.stringify(poolBox));
+      }
       await shot(slug);
     }
 

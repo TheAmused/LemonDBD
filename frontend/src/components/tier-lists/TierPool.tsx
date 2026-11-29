@@ -29,13 +29,16 @@ interface TierPoolProps {
   emptyLabel: string;
   collapsed: boolean;
   onCollapsedChange: (collapsed: boolean) => void;
+  /** Phones and tablets: pin the pool to the bottom of the screen as a sideways tray. */
+  tray: boolean;
 }
 
 /**
- * The unranked items. A bottom sheet pinned to the viewport on phones and
- * tablets, so any tier is reachable without dragging the length of the page;
- * a sticky side panel on desktop. Both scroll internally, and dnd-kit
- * auto-scrolls them while an item is dragged over their edges.
+ * The unranked items, under the tiers. On a computer they simply wrap, all visible.
+ * With `tray` (phones and tablets) the pool is pinned to the bottom of the screen, so any
+ * tier is reachable without dragging the length of the page: one line of tiles scrolling
+ * sideways, or a taller scrolling sheet when expanded. dnd-kit auto-scrolls both while an
+ * item is dragged over their edges.
  */
 export function TierPool({
       keys,
@@ -49,13 +52,16 @@ export function TierPool({
       emptyLabel,
       collapsed,
       onCollapsedChange,
+      tray,
     }: TierPoolProps) {
   const dict = useDictionary();
   const t = dict.tierLists;
   const [query, setQuery] = useState<string>('');
   const [expanded, setExpanded] = useState<boolean>(false);
   const { setNodeRef, isOver } = useDroppable({ id: containerDndId(POOL_CONTAINER_ID) });
-  const isHorizontalTray = !collapsed && !expanded;
+  const isHorizontalTray = tray && !collapsed && !expanded;
+  const isTallSheet = tray && expanded;
+  const wraps = !tray || expanded;
 
   const visibleKeys = useMemo(() => {
     const needle = normalizeSearchText(query);
@@ -83,8 +89,10 @@ export function TierPool({
       data-sticky-tray={isHorizontalTray ? 'true' : 'false'}
       aria-label={t.unranked}
       className={cn(
-        'group/tray sticky bottom-2 z-30 mt-auto w-full min-w-0 max-w-full flex flex-col overflow-hidden border border-border-color bg-bg-surface/95 backdrop-blur-xl shadow-2xl rounded-card transition-all',
-        'shrink-0',
+        'group/tray w-full min-w-0 max-w-full shrink-0 flex flex-col overflow-hidden border border-border-color bg-bg-surface/95 rounded-card transition-all',
+        tray
+          ? 'sticky bottom-2 z-30 mt-auto backdrop-blur-xl shadow-2xl'
+          : 'shadow-sm group-data-[fit]/board:min-h-(--pool-min-total)',
         'group-data-[fit-mode]/board:max-h-(--pool-max-total)'
       )}
     >
@@ -111,8 +119,8 @@ export function TierPool({
           data-pool-search=""
           className={cn(
             'relative z-10 col-span-3 row-start-2 cursor-auto sm:col-span-1 sm:col-start-1 sm:row-start-1 sm:max-w-xs',
-            // Nothing to search in an empty pool, and keep collapsed bar slim unless filtering.
-            ((keys.length === 0 && !query) || (collapsed && !query)) && 'hidden'
+            // Nothing to search in an empty pool, and a collapsed tray stays slim unless it is filtering.
+            (keys.length === 0 || (tray && collapsed)) && !query && 'hidden'
           )}
         >
           <SearchInput
@@ -147,30 +155,32 @@ export function TierPool({
           </span>
         </div>
 
-        {/* Right controls: expand to multi-row sheet + collapse toggle */}
+        {/* Right controls: expand the tray to a multi-row sheet + collapse toggle */}
         <div className="relative z-10 col-start-3 row-start-1 justify-self-end flex items-center gap-0.5">
-          <button
-            type="button"
-            data-testid="pool-expand-toggle"
-            aria-pressed={expanded}
-            aria-label={expanded ? t.hidePool : t.showPool}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (collapsed) {
-                onCollapsedChange(false);
-                setExpanded(true);
-              } else {
-                setExpanded((prev) => !prev);
-              }
-            }}
-            className="flex min-h-10 min-w-10 items-center justify-center cursor-pointer select-none text-text-secondary hover:text-accent-amber transition-colors"
-          >
-            {expanded ? (
-              <Minimize2 className="icon-sm sm:icon-md" aria-hidden="true" />
-            ) : (
-              <Maximize2 className="icon-sm sm:icon-md" aria-hidden="true" />
-            )}
-          </button>
+          {tray && (
+            <button
+              type="button"
+              data-testid="pool-expand-toggle"
+              aria-pressed={expanded}
+              aria-label={expanded ? t.hidePool : t.showPool}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (collapsed) {
+                  onCollapsedChange(false);
+                  setExpanded(true);
+                } else {
+                  setExpanded((prev) => !prev);
+                }
+              }}
+              className="flex min-h-10 min-w-10 items-center justify-center cursor-pointer select-none text-text-secondary hover:text-accent-amber transition-colors"
+            >
+              {expanded ? (
+                <Minimize2 className="icon-sm sm:icon-md" aria-hidden="true" />
+              ) : (
+                <Maximize2 className="icon-sm sm:icon-md" aria-hidden="true" />
+              )}
+            </button>
+          )}
           {/* No onClick of its own: the click bubbles to the header, which toggles (keyboard Enter/Space included). */}
           <button
             type="button"
@@ -214,9 +224,9 @@ export function TierPool({
             onClick={canReceiveSelection ? () => onMoveSelectedHere(POOL_CONTAINER_ID) : undefined}
             className={cn(
               'w-full min-w-0 overscroll-contain transition-colors [scrollbar-width:thin]',
-              expanded
-                ? 'h-80 sm:h-96 overflow-y-auto p-3 sm:p-4'
-                : 'overflow-x-auto overflow-y-hidden px-3 py-2 sm:px-4 touch-pan-x',
+              isTallSheet && 'h-80 sm:h-96 overflow-y-auto p-3 sm:p-4',
+              tray && !expanded && 'overflow-x-auto overflow-y-hidden px-3 py-2 sm:px-4 touch-pan-x',
+              !tray && 'min-h-21 p-3 sm:p-4 group-data-[fit]/board:min-h-0!',
               'group-data-[fit]/board:p-(--tile-pad)!',
               'group-data-[fit-mode]/board:flex-1 group-data-[fit-mode]/board:overflow-y-auto group-data-[fit-mode]/board:overscroll-contain',
               isOver && 'bg-accent-red/10',
@@ -226,8 +236,8 @@ export function TierPool({
           <div
             className={cn(
               'gap-1.5 sm:gap-2 group-data-[fit]/board:gap-(--tile-gap)!',
-              expanded
-                ? 'flex flex-wrap content-start justify-center'
+              wraps
+                ? cn('flex flex-wrap content-start', isTallSheet ? 'justify-center' : 'justify-start')
                 : cn(
                     'grid grid-flow-col auto-cols-max items-start justify-start w-max min-w-full',
                     visibleKeys.length <= 6 ? 'grid-rows-1' : 'grid-rows-2 lg:grid-rows-1'
@@ -236,7 +246,7 @@ export function TierPool({
           >
             <SortableContext
               items={visibleKeys.map(itemDndId)}
-              strategy={expanded ? rectSortingStrategy : horizontalListSortingStrategy}
+              strategy={wraps ? rectSortingStrategy : horizontalListSortingStrategy}
             >
               {visibleKeys.map((key) => {
                 const item = itemsByKey.get(key);
@@ -258,7 +268,7 @@ export function TierPool({
             <EmptyState
               variant="inline"
               title={keys.length === 0 ? emptyLabel : t.poolNoMatches}
-              className={expanded ? 'py-6 text-center' : 'py-2 text-center'}
+              className={wraps ? 'py-6 text-center' : 'py-2 text-center'}
             />
           )}
         </div>

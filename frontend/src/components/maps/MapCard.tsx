@@ -7,13 +7,15 @@ import type { MapRealm } from '@/types/map';
 import { getMapThumbSrc, isRemovedMapVariation } from '@/utils/mapUtils';
 import { TileButton } from '@/components/common/TileButton';
 import { Img } from '@/components/common/Img';
+import { TileCaption } from '@/components/common/TileCaption';
 import { useDictionary } from '@/context/DictionaryContext';
 import { cn } from '@/utils/cn';
 
 // A callout image is nearly square and shown whole; a photo is 3:2 and fills a wider frame.
-// Sized so map cards stay compact on mobile grids and never exceed realm tile widths on tablets.
-const CALLOUT_FRAME = 'aspect-square w-full sm:h-28 sm:w-28 lg:h-32 lg:w-32';
-const PHOTO_FRAME = 'aspect-[3/2] w-full sm:w-32 lg:w-36';
+// The card sets the width and the frame fills it, so a picture never spills over its card. Phones fill
+// their grid column, tablets stay compact (never wider than a realm tile), computers get the big cards.
+const CALLOUT_CARD = 'w-full sm:w-32 lg:w-36 pointer-fine:sm:w-41 pointer-fine:md:w-45';
+const PHOTO_CARD = 'w-full sm:w-32 lg:w-36 pointer-fine:sm:w-49 pointer-fine:md:w-57';
 
 export interface MapCardProps {
   map: MapRealm;
@@ -36,13 +38,14 @@ export const MapCard: React.FC<MapCardProps> = ({ map, backendBase, onSelect }) 
       onClick={() => onSelect(map)}
       aria-label={retired ? `${map.name}: ${dict.maps.retiredMap}` : undefined}
       className={cn(
-        'group flex w-full sm:w-32 lg:w-36 flex-col items-center gap-2 rounded-control border-2 border-border-color bg-bg-surface p-2 min-h-11 touch-manipulation transition-all duration-200 shadow-sm hover:border-accent-red',
+        'group flex flex-col overflow-hidden rounded-control border-2 border-border-color bg-bg-surface min-h-11 touch-manipulation transition-all duration-200 shadow-sm hover:border-accent-red',
+        showPhoto ? PHOTO_CARD : CALLOUT_CARD,
         // Greyed with a filter, not opacity: a see-through card lets the background particles show through.
         retired && 'grayscale brightness-75'
       )}
       data-testid={`map-card-${map.id}`}
     >
-      <div className={cn(showPhoto ? PHOTO_FRAME : CALLOUT_FRAME, 'overflow-hidden rounded-card bg-bg-elevated flex items-center justify-center')}>
+      <div className={cn(showPhoto ? 'aspect-[3/2]' : 'aspect-square', 'w-full overflow-hidden bg-bg-elevated flex items-center justify-center')}>
         {imageSrc && !imageFailed ? (
           <Img
             src={imageSrc}
@@ -56,10 +59,13 @@ export const MapCard: React.FC<MapCardProps> = ({ map, backendBase, onSelect }) 
           <ImageOff className="h-8 w-8 text-text-muted" />
         )}
       </div>
-      <span className="type-strong-fluid text-text-primary text-center line-clamp-2">
-        {map.name}
-      </span>
-      {retired && <span className="type-caption text-text-muted text-center">{dict.maps.retiredMap}</span>}
+      {/* `flex-1`: in a row of cards the bars end level, whether a name takes one line or two. */}
+      <TileCaption className="flex flex-1 flex-col items-center justify-center gap-1">
+        <span className="type-strong-fluid text-text-primary line-clamp-2">
+          {map.name}
+        </span>
+        {retired && <span className="type-caption text-text-muted">{dict.maps.retiredMap}</span>}
+      </TileCaption>
     </TileButton>
   );
 };

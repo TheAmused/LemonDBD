@@ -3,7 +3,7 @@ export default {
   pageTitle: "LemonDBD - Polityka prywatności",
   heading: "Polityka prywatności",
   lastUpdatedLabel: "Ostatnia aktualizacja",
-  lastUpdated: "9 listopada 2026",
+  lastUpdated: "29 listopada 2026",
   intro:
     "Ta strona wyjaśnia, jakie dane osobowe zbiera <brand>LemonDBD</brand>, po co, kto ma do nich dostęp i co możesz z nimi zrobić. Celowo napisaliśmy ją krótko i prostym językiem.",
   translationNotice: "Jeśli przetłumaczone wersje tej strony różnią się od angielskiej, pierwszeństwo ma wersja angielska.",
@@ -18,7 +18,7 @@ export default {
     whoWeAre: {
       heading: "Kim jesteśmy",
       paragraphs: [
-        "<brand>LemonDBD</brand> to darmowa strona stworzona przez fanów, towarzysząca grze <i>Dead by Daylight</i>, prowadzona przez <brand>LemonTeam</brand>. Jesteśmy administratorem danych osobowych opisanych na tej stronie.",
+        "<brand>LemonDBD</brand> to darmowa strona stworzona przez fanów, towarzysząca grze <i>Dead by Daylight</i>, prowadzona przez <brand>LemonalTeam</brand>. Jesteśmy administratorem danych osobowych opisanych na tej stronie.",
         "<brand>LemonDBD</brand> jest projektem nieoficjalnym i nie jest powiązane z Behaviour Interactive Inc. ani przez nią wspierane. <i>Dead by Daylight</i> oraz jej nazwy, obrazy i inne elementy gry należą do ich właścicieli.",
       ],
       items: [],
@@ -67,7 +67,7 @@ export default {
       ],
       items: [
         "<b>Udostępnianie i eksport:</b> do linku lub pliku dodajemy zabezpieczony przed podrobieniem znak konta (wskazuje Twoje konto), aby zgłoszoną treść można było przypisać autorowi. W tym celu nasz serwer na chwilę odczytuje treść, ale jej nie zapisuje.",
-        "<b>Zgłoszenia:</b> jeśli zgłaszasz treść, otrzymujemy Twoje konto, powód, opcjonalną notatkę i kopię treści. Członek <brand>LemonTeam</brand> ją sprawdza, a kopia jest usuwana po podjęciu decyzji, najpóźniej po 14 dniach.",
+        "<b>Zgłoszenia:</b> jeśli zgłaszasz treść, otrzymujemy Twoje konto, powód, opcjonalną notatkę i kopię treści. Członek <brand>LemonalTeam</brand> ją sprawdza, a kopia jest usuwana po podjęciu decyzji, najpóźniej po 14 dniach.",
         "<b>Po decyzji:</b> zachowujemy krótki zapis (rodzaj treści, powód, wynik, daty, zaangażowane konta). Jeśli treść zostanie zbanowana, jej jednokierunkowy kod trafia na listę blokad, aby nie dało się jej znów otworzyć ani zaimportować; z kodu nie da się odtworzyć treści. Zapisy te zachowujemy tak długo, jak są potrzebne do rozpatrywania reklamacji i zapobiegania powtarzającym się nadużyciom. Autor, jeśli jest znany, dostaje e-mailem powód; zgłaszającego nie wskazujemy.",
         "<b>Ostrzeżenia, zawieszenia i bany:</b> moderator może ostrzec, zawiesić lub zbanować konto, po zgłoszeniu treści albo z własnej inicjatywy. Zapisujemy rodzaj decyzji, powód, opis tego, co się stało, daty i osobę, która zdecydowała, a zapis przechowujemy, dopóki istnieje konto. Ostrzeżenie liczy się do surowszych środków przez {warningWindow}, po czym wygasa, ale pozostaje w zapisie. Wysyłamy Ci powód e-mailem, powiadamiamy Cię ponownie, gdy ograniczenie zostanie zniesione lub się skończy, i pokazujemy go przy logowaniu.",
         "<b>Lista zbanowanych adresów e-mail:</b> gdy konto zostaje zbanowane na stałe, zapisujemy skrót z kluczem (HMAC-SHA256) jego adresu e-mail, a nie sam adres, razem z kodem powodu, datą i datą wygaśnięcia. Klucz jest przechowywany poza bazą danych. Adres jest najpierw sprowadzany do wspólnej postaci, tak by na przykład kropki i „+tagi” w adresie Gmail nie miały znaczenia. Lista jest sprawdzana tylko przy zakładaniu nowego konta: pasujący adres zostaje odrzucony. Nie służy do logowania ani do niczego innego. Wpis jest usuwany, jeśli ban zostanie zniesiony, a w każdym razie po upływie {banListWindow}, nawet jeśli konto zostało usunięte. Ponieważ każdy, kto zna nasz klucz, mógłby sprawdzić adres z tym skrótem, traktujemy skrót jako dane osobowe. Używamy go, by chronić społeczność przed powtarzającymi się nadużyciami; możesz wnieść sprzeciw, pisząc do nas.",

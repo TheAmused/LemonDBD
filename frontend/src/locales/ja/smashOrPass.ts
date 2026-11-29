@@ -280,6 +280,15 @@ export default {
     rankedListDesc: 'Smash率順の一覧で表示します。',
     moreActions: 'その他の操作',
   },
+  /** One word each: the buttons of the phone actions drawer are half a screen wide. */
+  drawerActions: {
+    leaderboard: 'ランキング',
+    archetype: 'アーキタイプ',
+    effects: 'エフェクト',
+    shuffle: 'シャッフル',
+    help: '遊び方',
+    reset: 'リセット',
+  },
   picker: {
     confirm: '決定',
     yours: 'マイリスト',

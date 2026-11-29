@@ -2,7 +2,7 @@
 services:
   db:
     # Major pinned to match PGDATA (/var/lib/postgresql/18/...): a new major refuses the old data directory.
-    image: postgres:18-alpine3.24
+    image: postgres:19-alpine3.24
     container_name: dbd_db
     restart: unless-stopped
     command: postgres -c max_connections=200

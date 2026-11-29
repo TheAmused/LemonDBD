@@ -1,7 +1,7 @@
 # frontend/Dockerfile
 # Stage 1: Base Alpine Setup
 # Node LTS on a fixed Alpine release: `node:alpine` followed whatever "current" Node was.
-FROM node:24-alpine3.24 AS base
+FROM node:26-alpine3.24 AS base
 ENV NPM_CONFIG_UPDATE_NOTIFIER=false
 RUN apk add --no-cache libc6-compat
 WORKDIR /app

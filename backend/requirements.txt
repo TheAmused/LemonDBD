@@ -27,7 +27,7 @@ orjson>=3.10.0
 # cache falls back to a per-worker dict, the limiter to per-worker counters --
 # so the app boots with Redis absent, it just stops being one cache and one
 # limit across the four gunicorn workers.
-redis>=5.0.0
+redis>=8.2.0
 
 # Scoreboard screenshot check (app/services/scoreboard_ocr): the OCR engine, PaddleOCR
 # models (bundled in the wheel) run through ONNX Runtime. It depends on the headless

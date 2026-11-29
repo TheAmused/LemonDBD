@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 CONTENT = Path(__file__).resolve().parents[3] / "app" / "seeds" / "data" / "content"
 SEED = CONTENT / "maps" / "lemondbd.json"
@@ -133,6 +134,15 @@ def test_every_lemondbd_map_names_a_photo() -> None:
 def test_map_photo_files_exist() -> None:
     for m in _maps():
         assert (STATIC / m["photo_local_path"]).is_file(), m["name"]
+
+
+@pytest.mark.unit
+@pytest.mark.skipif(not (STATIC / "maps" / "photos").is_dir(), reason="no map photos in this checkout")
+def test_map_photos_have_no_baked_in_frame() -> None:
+    """The wiki pictures come with a ragged, see-through frame that has to be cropped off before they are added."""
+    for path in sorted((STATIC / "maps" / "photos").rglob("*.webp")):
+        with Image.open(path) as photo:
+            assert photo.convert("RGBA").getchannel("A").getextrema() == (255, 255), path.name
 
 
 @pytest.mark.unit

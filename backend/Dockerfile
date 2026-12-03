@@ -1,7 +1,7 @@
 # backend/Dockerfile
 # Stage 1: Build & Dependency Isolation
 # Debian release pinned too (trixie), so a rebuild never silently switches the OS under the app.
-FROM python:3.14-slim-trixie AS builder
+FROM python:3.15-slim-trixie AS builder
 
 WORKDIR /app
 
@@ -22,7 +22,7 @@ RUN pip install --no-cache-dir --user --require-hashes -r requirements.lock \
     && python -c "import rapidocr"
 
 # Stage 2: Final Runtime Container
-FROM python:3.14-slim-trixie AS runner
+FROM python:3.15-slim-trixie AS runner
 
 WORKDIR /app
 
